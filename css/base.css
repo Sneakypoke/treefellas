@@ -559,7 +559,7 @@ main > section .container > h2 {
 
 .sticky-bar .label-long { display: none; }
 
-@media (max-width: 359.98px) {
+@media (max-width: 399.98px) {
   .sticky-bar .btn__icon { display: none; }
   .sticky-bar .btn { padding: 0; letter-spacing: 0; }
 }
