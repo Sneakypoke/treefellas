@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en-ZA" data-look="a">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" data-bind-attr="content:meta.description">
+<title data-bind="meta.titleSent"></title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<script>
+/* Apply the saved look before first paint so there is no flash of the wrong look. */
+(function () {
+  try {
+    var look = null;
+    var m = /[?&]look=([^&#]*)/.exec(location.search);
+    if (m && (m[1] === 'a' || m[1] === 'b')) look = m[1];
+    if (!look) {
+      var s = JSON.parse(localStorage.getItem('tf-demo') || 'null');
+      if (s && (s.look === 'a' || s.look === 'b')) look = s.look;
+    }
+    if (look) document.documentElement.setAttribute('data-look', look);
+  } catch (e) {}
+  /* Clean mode: ?clean=1 hides the demo controls for this tab, ?clean=0 turns it off again. */
+  try {
+    var c = /[?&]clean=([^&#]*)/.exec(location.search);
+    if (c && c[1] === '1') sessionStorage.setItem('tf-clean', '1');
+    else if (c && c[1] === '0') sessionStorage.removeItem('tf-clean');
+    if (sessionStorage.getItem('tf-clean') === '1') document.documentElement.setAttribute('data-clean', '');
+  } catch (e) {}
+})();
+</script>
+<link rel="stylesheet" href="css/looks.css">
+<link rel="stylesheet" href="css/base.css">
+</head>
+<body>
+<a class="skip-link" href="#main" data-bind="skip"></a>
+
+<header class="site-header">
+  <div class="container">
+    <a class="wordmark" href="index.html">
+      <svg class="wordmark__icon" aria-hidden="true" focusable="false"><use href="#logo-palm"></use></svg>
+      <span class="wordmark__name" data-bind="brand.wordmark"></span>
+    </a>
+    <nav class="site-nav" data-bind-attr="aria-label:nav.label">
+      <a href="index.html#services" data-bind="nav.services"></a>
+      <a href="index.html#areas" data-bind="nav.areas"></a>
+      <a href="index.html#gallery" data-bind="nav.gallery"></a>
+      <a href="index.html#about" data-bind="nav.about"></a>
+    </nav>
+    <span class="header__phone" data-bind="header.phone"></span>
+    <a class="btn btn--primary header__quote" href="quote.html" data-bind="header.quote"></a>
+  </div>
+</header>
+
+<main id="main">
+  <section class="form-section" data-step="whatsapp" hidden>
+    <div class="container form-col">
+      <h1 data-bind="chat.title"></h1>
+      <div class="chat-mock">
+        <div class="chat-mock__bar">
+          <svg class="chat-mock__logo" aria-hidden="true" focusable="false"><use href="#logo-palm"></use></svg>
+          <div class="chat-mock__who">
+            <span class="chat-mock__name" data-bind="brand.wordmark"></span>
+            <span class="chat-mock__number" data-bind="chat.number"></span>
+          </div>
+        </div>
+        <div class="chat-mock__body">
+          <div class="bubble"></div>
+        </div>
+        <div class="chat-mock__composer">
+          <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-paperclip"></use></svg>
+          <span data-bind="chat.composer"></span>
+        </div>
+        <p class="demo-line chat-mock__demo" data-bind="chat.demoLine"></p>
+      </div>
+      <p class="chat-instruction" data-bind="chat.instruction"></p>
+      <div class="sent__actions">
+        <a class="btn btn--primary" href="sent.html?step=done" data-bind="chat.sent"></a>
+        <a class="btn btn--secondary" href="quote.html" data-bind="chat.back"></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="form-section" data-step="done" hidden>
+    <div class="container form-col sent">
+      <div class="sent__tick">
+        <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-tick"></use></svg>
+      </div>
+      <h1 data-bind="sent.title"></h1>
+      <p data-bind="sent.line1"></p>
+      <p data-bind="sent.line2"></p>
+      <p class="demo-line" data-bind="sent.demoNote"></p>
+      <p class="sent__photos" hidden></p>
+      <div class="sent__actions">
+        <a class="btn btn--primary" href="index.html" data-bind="sent.home"></a>
+        <button type="button" class="btn btn--secondary" data-demo="call">
+          <svg class="btn__icon" aria-hidden="true" focusable="false"><use href="#i-phone"></use></svg>
+          <span data-bind="sent.call"></span>
+        </button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="wordmark">
+      <svg class="wordmark__icon" aria-hidden="true" focusable="false"><use href="#logo-palm"></use></svg>
+      <span class="wordmark__name" data-bind="brand.wordmark"></span>
+    </div>
+    <p class="footer__phone" data-bind="footer.phone"></p>
+    <p class="footer__areas" data-bind="footer.areas"></p>
+    <p class="footer__copy" data-bind="footer.copyright"></p>
+  </div>
+</footer>
+
+<div class="sticky-bar">
+  <button type="button" class="btn btn--secondary" data-demo="call" data-bind-attr="aria-label:sticky.call">
+    <svg class="btn__icon" aria-hidden="true" focusable="false"><use href="#i-phone"></use></svg>
+    <span class="label-short" data-bind="sticky.callShort"></span>
+    <span class="label-long" data-bind="sticky.call"></span>
+  </button>
+  <button type="button" class="btn btn--secondary" data-demo="whatsapp" data-bind-attr="aria-label:sticky.whatsapp">
+    <svg class="btn__icon" aria-hidden="true" focusable="false"><use href="#i-whatsapp"></use></svg>
+    <span class="label-short" data-bind="sticky.whatsappShort"></span>
+    <span class="label-long" data-bind="sticky.whatsapp"></span>
+  </button>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<div class="demo-group" data-demo-ui role="group" data-bind-attr="aria-label:demo.groupLabel">
+  <div class="segmented">
+    <button type="button" class="segmented__btn" data-set-look="a" aria-pressed="true" data-bind="demo.lookA"></button>
+    <button type="button" class="segmented__btn" data-set-look="b" aria-pressed="false" data-bind="demo.lookB"></button>
+  </div>
+  <button type="button" class="demo-more" data-demo-more aria-expanded="false" aria-controls="demo-panel" data-bind-attr="aria-label:demo.more">
+    <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-sliders"></use></svg>
+  </button>
+</div>
+
+<div id="demo-panel" data-demo-ui role="dialog" hidden data-bind-attr="aria-label:demo.panelLabel">
+  <fieldset class="demo-panel__group">
+    <legend data-bind="demo.nameLabel"></legend>
+    <div data-list="names">
+      <template>
+        <label class="radio-row"><input type="radio" name="demo-name"><span data-bind="."></span></label>
+      </template>
+    </div>
+  </fieldset>
+  <div class="demo-panel__group" role="group" data-bind-attr="aria-label:demo.routeLabel">
+    <span class="demo-panel__legend" data-bind="demo.routeLabel"></span>
+    <div class="segmented">
+      <button type="button" class="segmented__btn" data-set-route="1" aria-pressed="true" data-bind="demo.route1"></button>
+      <button type="button" class="segmented__btn" data-set-route="2" aria-pressed="false" data-bind="demo.route2"></button>
+    </div>
+  </div>
+  <button type="button" class="demo-reset" data-demo-reset data-bind="demo.reset"></button>
+</div>
+
+<script src="js/content.js"></script>
+<script src="js/icons.js"></script>
+<script src="js/app.js"></script>
+<script src="js/quote.js"></script>
+</body>
+</html>

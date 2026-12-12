@@ -135,6 +135,82 @@ window.SITE = {
     "whatsapp": "Demo only. On the real site this opens WhatsApp."
   },
 
+  quote: {
+    back: "Back to home",
+    title: "Get a free quote",
+    sub: "Tell Albie about the job. It takes about two minutes.",
+    nameLabel: "Your name",
+    numberLabel: "Contact number",
+    numberPlaceholder: "e.g. 082 123 4567",
+    suburbLabel: "Suburb",
+    suburbPlaceholder: "e.g. Fourways",
+    servicesLabel: "Which services do you need?",
+    jobLabel: "About the job",
+    jobPlaceholder: "e.g. Two blue gums near the boundary wall. One leans over the garage.",
+    photosLabel: "Photos (optional)",
+    routeStrip: "Demo: photo route",
+    route1Explain: "WhatsApp opens with your details ready. Attach your photos there and press send.",
+    route1Submit: "Continue in WhatsApp",
+    route1Sending: "Opening WhatsApp...",
+    route2Add: "Add photos",
+    route2Hint: "Up to 6 photos. Albie gets a link to them with your request.",
+    route2HintFilled: "{n} of 6 photos added.",
+    route2Submit: "Send request",
+    route2Sending: "Sending...",
+    removePhoto: "Remove photo {n}"
+  },
+
+  errors: {
+    name: "Please add your name.",
+    number: "Add a number Albie can call or WhatsApp, like 082 123 4567.",
+    suburb: "Add your suburb so Albie knows if he can get to you.",
+    services: "Pick at least one service.",
+    job: "Add a few words about the job.",
+    photosTooMany: "You can add up to 6 photos. Remove one to add another.",
+    photosType: "Only photos, please (JPG, PNG or HEIC)."
+  },
+
+  // {visitor} is the name the visitor typed; {name} stays the business name.
+  chat: {
+    title: "Your message is ready",
+    number: "{phoneIntl}",
+    lines: [
+      "Hi Albie, I'd like a free quote.",
+      "Name: {visitor}",
+      "Number: {number}",
+      "Suburb: {suburb}",
+      "Services: {services}",
+      "Job: {description}",
+      "Photos: attached below"
+    ],
+    composer: "Attach your photos here",
+    demoLine: "Demo only: on the real site, WhatsApp opens here.",
+    instruction: "Attach your photos with the paperclip, then press send.",
+    sent: "I've sent it",
+    back: "Back to the form"
+  },
+
+  sent: {
+    title: "Request sent, {firstName}.",
+    line1: "Albie will reply with your free quote.",
+    line2: "He will use the number you gave: {number}.",
+    demoNote: "Demo only. On the real site this request goes to Albie's WhatsApp.",
+    photosOne: "1 photo shared with Albie.",
+    photosMany: "{n} photos shared with Albie.",
+    home: "Back to home",
+    call: "Call Albie: {phone}"
+  },
+
+  // Shown when sent.html is opened without a request, so every screen can be shown.
+  sample: {
+    visitor: "Sipho",
+    number: "082 123 4567",
+    suburb: "Fourways",
+    services: ["Tree felling", "Stump removal"],
+    description: "Two blue gums near the boundary wall.",
+    photos: "3"
+  },
+
   demo: {
     groupLabel: "Demo controls",
     lookA: "Look A",

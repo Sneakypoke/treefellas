@@ -62,6 +62,8 @@ html[data-look="a"] {
   --photo-filter: grayscale(1) contrast(1.05);
   --scrim: rgba(0, 0, 0, 0.6);
   --lightbox-backdrop: rgba(0, 0, 0, 0.9);
+  --form-band-bg: var(--bg);
+  --field-bg: var(--surface);
 
   --radius-control: 0px;
   --radius-card: 0px;
@@ -97,6 +99,8 @@ html[data-look="b"] {
   --photo-filter: none;
   --scrim: rgba(27, 42, 31, 0.55);
   --lightbox-backdrop: rgba(0, 0, 0, 0.9);
+  --form-band-bg: var(--surface);
+  --field-bg: var(--bg);
 
   --radius-control: 12px;
   --radius-card: 16px;

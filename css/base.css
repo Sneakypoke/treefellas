@@ -1046,3 +1046,410 @@ html.no-transition *::after {
     background: var(--surface);
   }
 }
+
+/* Quote form and result pages */
+main > section.form-section {
+  background: var(--form-band-bg);
+  padding-block: var(--space-lg) var(--space-2xl);
+}
+
+.form-col {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+
+@media (min-width: 600px) {
+  .form-col {
+    max-width: 592px; /* 560px of content plus the 16px side padding */
+    margin-inline: auto;
+  }
+}
+
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: var(--space-sm);
+  min-height: 48px;
+  color: var(--text);
+  font-family: var(--font-label);
+  font-size: var(--fs-label);
+  font-weight: 700;
+  line-height: 1.4;
+  text-transform: var(--case-label);
+  letter-spacing: var(--track-label);
+  text-decoration: none;
+}
+
+.back-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.form-col > h1 {
+  margin-top: var(--space-sm);
+  font-size: var(--fs-heading);
+  line-height: 1.2;
+}
+
+.form-sub {
+  margin-top: var(--space-sm);
+  color: var(--text-muted);
+}
+
+#quote-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xl);
+  margin-top: var(--space-xl);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.field > label,
+.field > legend,
+.field__label {
+  padding: 0;
+  font-family: var(--font-label);
+  font-size: var(--fs-label);
+  font-weight: 700;
+  line-height: 1.4;
+  text-transform: var(--case-label);
+  letter-spacing: var(--track-label);
+}
+
+.field > legend {
+  float: left;
+  width: 100%;
+  margin-bottom: var(--space-sm);
+}
+
+.field > legend + * {
+  clear: both;
+}
+
+.field input[type="text"],
+.field input[type="tel"],
+.field textarea {
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  padding: 11px var(--space-md);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: var(--field-bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: var(--fs-body);
+  line-height: 1.5;
+}
+
+.field input::placeholder,
+.field textarea::placeholder {
+  color: var(--text-muted);
+  opacity: 1;
+}
+
+.field textarea {
+  min-height: 120px;
+  max-height: 240px;
+  resize: none;
+  overflow-y: hidden;
+}
+
+.field input[type="text"]:focus,
+.field input[type="tel"]:focus,
+.field textarea:focus {
+  padding: 10px 15px;
+  border-width: 2px;
+  border-color: var(--text);
+}
+
+.field input[aria-invalid="true"],
+.field input[aria-invalid="true"]:focus,
+.field textarea[aria-invalid="true"],
+.field textarea[aria-invalid="true"]:focus {
+  padding: 10px 15px;
+  border-width: 2px;
+  border-color: var(--error);
+}
+
+fieldset.field[aria-invalid="true"] {
+  border: 0;
+}
+
+.field__error {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-sm);
+  max-width: none;
+  color: var(--error);
+  font-family: var(--font-label);
+  font-size: var(--fs-label);
+  font-weight: 700;
+  line-height: 1.4;
+  text-transform: var(--case-label);
+  letter-spacing: var(--track-label);
+}
+
+.field__error .icon {
+  width: 20px;
+  height: 20px;
+}
+
+/* Service chips: the native checkbox stays focusable, the face is what you see */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+
+.service-chip {
+  position: relative;
+  display: inline-flex;
+  max-width: 100%;
+}
+
+.service-chip input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.service-chip__face {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+  min-height: 48px;
+  padding: 0 var(--space-md);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: var(--field-bg);
+  color: var(--text);
+  font-family: var(--font-label);
+  font-size: var(--fs-label);
+  font-weight: 700;
+  line-height: 1.4;
+  text-transform: var(--case-label);
+  letter-spacing: var(--track-label);
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+.service-chip__tick {
+  display: none;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+}
+
+.service-chip input:checked + .service-chip__face {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}
+
+.service-chip input:checked + .service-chip__face .service-chip__tick {
+  display: block;
+}
+
+.service-chip input:focus-visible + .service-chip__face {
+  outline: 3px solid var(--focus-color);
+  outline-offset: 4px;
+}
+
+.service-chip:active .service-chip__face {
+  transform: translateY(1px);
+}
+
+@media (hover: hover) {
+  .service-chip input:not(:checked):hover + .service-chip__face {
+    border-color: var(--text);
+  }
+}
+
+.photo-explain {
+  color: var(--text-muted);
+}
+
+.form-submit {
+  width: 100%;
+}
+
+@media (min-width: 600px) {
+  .form-submit {
+    width: auto;
+    align-self: flex-start;
+  }
+}
+
+.form-submit .btn__icon {
+  width: 20px;
+  height: 20px;
+}
+
+@keyframes tf-spin {
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .submit__spinner {
+    animation: tf-spin 800ms linear infinite;
+  }
+}
+
+/* Result pages: chat preview and confirmation */
+.demo-line {
+  margin-top: var(--space-sm);
+  color: var(--text-muted);
+  font-family: var(--font-label);
+  font-size: var(--fs-label);
+  font-weight: 700;
+  line-height: 1.4;
+  text-transform: var(--case-label);
+  letter-spacing: var(--track-label);
+}
+
+.chat-mock {
+  margin-top: var(--space-lg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--field-bg);
+  overflow: hidden;
+}
+
+.chat-mock__bar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  padding: var(--space-md);
+  border-bottom: 1px solid var(--border);
+}
+
+.chat-mock__logo {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  color: var(--logo-icon-color);
+}
+
+.chat-mock__who {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.chat-mock__name {
+  font-family: var(--font-card);
+  font-weight: 700;
+  line-height: 1.3;
+  text-transform: var(--case-card);
+  letter-spacing: var(--track-card);
+  overflow-wrap: anywhere;
+}
+
+.chat-mock__number {
+  color: var(--text-muted);
+  font-family: var(--font-label);
+  font-size: var(--fs-label);
+  line-height: 1.4;
+}
+
+.chat-mock__body {
+  display: flex;
+  justify-content: flex-end;
+  padding: var(--space-md);
+  background: var(--form-band-bg);
+}
+
+.bubble {
+  max-width: 88%;
+  min-width: 0;
+  padding: var(--space-md);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--field-bg);
+  overflow-wrap: anywhere;
+}
+
+.bubble__line {
+  overflow-wrap: anywhere;
+}
+
+.chat-mock__composer {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-md);
+  border-top: 1px solid var(--border);
+  color: var(--text-muted);
+}
+
+.chat-mock__demo {
+  margin: 0;
+  padding: 0 var(--space-md) var(--space-md);
+}
+
+.chat-instruction {
+  margin-top: var(--space-lg);
+}
+
+.sent__actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  margin-top: var(--space-xl);
+}
+
+@media (min-width: 600px) {
+  .sent__actions {
+    flex-direction: row;
+  }
+}
+
+.sent > * + * {
+  margin-top: var(--space-sm);
+}
+
+.sent > h1 {
+  margin-top: var(--space-lg);
+}
+
+.sent__tick {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.sent__tick .icon {
+  width: 32px;
+  height: 32px;
+}
+
+.sent__photos {
+  margin-top: var(--space-md);
+}
+
+.sent .sent__actions {
+  margin-top: var(--space-xl);
+}
