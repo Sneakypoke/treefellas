@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en-ZA" data-look="a">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" data-bind-attr="content:meta.description">
+<title data-bind="meta.titleQuote"></title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<script>
+/* Apply the saved look before first paint so there is no flash of the wrong look. */
+(function () {
+  try {
+    var look = null;
+    var m = /[?&]look=([^&#]*)/.exec(location.search);
+    if (m && (m[1] === 'a' || m[1] === 'b')) look = m[1];
+    if (!look) {
+      var s = JSON.parse(localStorage.getItem('tf-demo') || 'null');
+      if (s && (s.look === 'a' || s.look === 'b')) look = s.look;
+    }
+    if (look) document.documentElement.setAttribute('data-look', look);
+  } catch (e) {}
+})();
+</script>
+<link rel="stylesheet" href="css/looks.css">
+<link rel="stylesheet" href="css/base.css">
+</head>
+<body>
+<a class="skip-link" href="#main" data-bind="skip"></a>
+
+<header class="site-header">
+  <div class="container">
+    <a class="wordmark" href="index.html">
+      <svg class="wordmark__icon" aria-hidden="true" focusable="false"><use href="#logo-palm"></use></svg>
+      <span class="wordmark__name" data-bind="brand.wordmark"></span>
+    </a>
+  </div>
+</header>
+
+<main id="main">
+  <section data-section="hero" id="top">
+    <div class="container">
+      <h1 data-bind="hero.primary"></h1>
+    </div>
+  </section>
+</main>
+
+<script src="js/content.js"></script>
+<script src="js/icons.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
