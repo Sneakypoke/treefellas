@@ -238,9 +238,39 @@
     }
   }
 
+  // Image failure fallback: the frame keeps its box and shows the alt text instead of a broken-image icon.
+  // Safe to call again on the same image (one listener, one alt span).
+  function showBroken(img) {
+    var frame = img.closest ? img.closest('.photo-frame') : null;
+    if (!frame || frame.classList.contains('is-broken')) return;
+    frame.classList.add('is-broken');
+    img.hidden = true;
+    if (!frame.querySelector('.photo-frame__alt')) {
+      var span = document.createElement('span');
+      span.className = 'photo-frame__alt';
+      span.textContent = img.getAttribute('alt') || '';
+      frame.appendChild(span);
+    }
+  }
+
+  function guardImage(img) {
+    if (!img || img.nodeType !== 1) return;
+    if (!img.hasAttribute('data-guarded')) {
+      img.setAttribute('data-guarded', '');
+      img.addEventListener('error', function () { showBroken(img); });
+    }
+    if (img.complete && img.naturalWidth === 0 && img.getAttribute('src')) showBroken(img);
+  }
+
+  function guardImages(root) {
+    var imgs = (root || document).querySelectorAll('img.photo');
+    for (var i = 0; i < imgs.length; i++) guardImage(imgs[i]);
+  }
+
   function refresh(extra) {
     renderLists(document, extra);
     bind(document, extra);
+    guardImages(document);
     syncNameRadios();
     updatePressed();
   }
@@ -351,6 +381,7 @@
     fill: fill,
     bind: bind,
     renderLists: renderLists,
+    guardImage: guardImage,
 
     setLook: function (look) {
       var v = okLook(look);

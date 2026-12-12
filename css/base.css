@@ -259,10 +259,25 @@ main > section .container > h2 {
   margin-bottom: var(--space-lg);
 }
 
-[data-section="hero"] .container {
+.hero__layout {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.hero__text {
   display: flex;
   flex-direction: column;
   gap: var(--space-xl);
+}
+
+@media (min-width: 900px) {
+  .hero__layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    gap: var(--space-2xl);
+  }
 }
 
 .hero__actions {
@@ -374,6 +389,61 @@ main > section .container > h2 {
   display: flex;
   flex-direction: column;
   gap: var(--space-md);
+}
+
+.about__layout {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+}
+
+@media (min-width: 900px) {
+  .about__layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    gap: var(--space-2xl);
+  }
+}
+
+/* Photos: filter, radius and fallback all come from the look tokens. */
+.photo-frame {
+  margin: 0;
+  overflow: hidden;
+  background: var(--surface);
+  border-radius: var(--radius-card);
+  aspect-ratio: 4 / 3;
+}
+
+.photo-frame--wide {
+  aspect-ratio: 16 / 9;
+}
+
+.photo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: var(--photo-filter);
+  border-radius: var(--radius-card);
+}
+
+.photo-frame.is-broken {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-md);
+}
+
+.photo-frame__alt {
+  font-family: var(--font-label);
+  font-size: var(--fs-label);
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: var(--track-label);
+  text-transform: var(--case-label);
+  text-align: center;
+  color: var(--text-muted);
 }
 
 .tick-list {

@@ -54,16 +54,21 @@
 
 <main id="main">
   <section data-section="hero" id="top">
-    <div class="container">
-      <h1 data-bind="hero.title"></h1>
-      <p data-bind="hero.sub"></p>
-      <div class="hero__actions">
-        <a class="btn btn--primary" href="quote.html" data-bind="hero.primary"></a>
-        <button type="button" class="btn btn--secondary" data-demo="call">
-          <svg class="btn__icon" aria-hidden="true" focusable="false"><use href="#i-phone"></use></svg>
-          <span data-bind="hero.secondary"></span>
-        </button>
+    <div class="container hero__layout">
+      <div class="hero__text">
+        <h1 data-bind="hero.title"></h1>
+        <p data-bind="hero.sub"></p>
+        <div class="hero__actions">
+          <a class="btn btn--primary" href="quote.html" data-bind="hero.primary"></a>
+          <button type="button" class="btn btn--secondary" data-demo="call">
+            <svg class="btn__icon" aria-hidden="true" focusable="false"><use href="#i-phone"></use></svg>
+            <span data-bind="hero.secondary"></span>
+          </button>
+        </div>
       </div>
+      <figure class="photo-frame photo-frame--wide">
+        <img class="photo" src="assets/img/hero.jpg" width="1600" height="900" loading="eager" fetchpriority="high" data-bind-attr="alt:hero.imageAlt">
+      </figure>
     </div>
   </section>
 
@@ -114,14 +119,19 @@
   <section data-section="about" id="about">
     <div class="container">
       <h2 data-bind="about.heading"></h2>
-      <div class="about__text">
-        <p data-bind="about.p1"></p>
-        <p data-bind="about.p2"></p>
-        <ul class="tick-list" data-list="about.ticks">
-          <template>
-            <li><svg class="icon icon--tick" aria-hidden="true" focusable="false"><use href="#i-tick"></use></svg><span data-bind="."></span></li>
-          </template>
-        </ul>
+      <div class="about__layout">
+        <div class="about__text">
+          <p data-bind="about.p1"></p>
+          <p data-bind="about.p2"></p>
+          <ul class="tick-list" data-list="about.ticks">
+            <template>
+              <li><svg class="icon icon--tick" aria-hidden="true" focusable="false"><use href="#i-tick"></use></svg><span data-bind="."></span></li>
+            </template>
+          </ul>
+        </div>
+        <figure class="photo-frame">
+          <img class="photo" src="assets/img/about.jpg" width="800" height="600" loading="lazy" data-bind-attr="alt:about.imageAlt">
+        </figure>
       </div>
     </div>
   </section>

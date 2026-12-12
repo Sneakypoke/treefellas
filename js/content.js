@@ -29,7 +29,8 @@ window.SITE = {
     title: "Tree felling and garden work in Gauteng",
     sub: "Johannesburg, Midrand, Centurion and Pretoria. Free, no-obligation quotes.",
     primary: "Get a free quote",
-    secondary: "Call Albie: {phone}"
+    secondary: "Call Albie: {phone}",
+    imageAlt: "Tree being cut down in a garden"
   },
 
   services: {
@@ -66,6 +67,7 @@ window.SITE = {
 
   about: {
     heading: "Meet Albie",
+    imageAlt: "Tree felling tools",
     p1: "When you call {phone}, you get Albie, not a call centre.",
     p2: "He looks at the job, gives you a free quote and tells you straight what it needs.",
     ticks: [
