@@ -103,3 +103,41 @@ test('a leading zero survives a round trip through valuesFrom', () => {
   const v = rules.valuesFrom({ visitor: 'Lee', number: '0821234567', suburb: 'Irene', services: [], description: 'x', photoCount: 0 });
   assert.equal(v.number, '0821234567');
 });
+
+test('photoHint shows the empty hint at 0 and the filled hint with {n} otherwise', () => {
+  const empty = 'Up to 6 photos. Albie gets a link to them with your request.';
+  const filled = '{n} of 6 photos added.';
+  assert.equal(rules.photoHint(0, empty, filled), empty);
+  assert.equal(rules.photoHint(3, empty, filled), '3 of 6 photos added.');
+  assert.equal(rules.photoHint(6, empty, filled), '6 of 6 photos added.');
+});
+
+test('planAdd takes images in order and stops at the cap of 6', () => {
+  const img = (n) => ({ name: n + '.jpg', type: 'image/jpeg' });
+  const four = [img('a'), img('b'), img('c'), img('d')];
+  const r = rules.planAdd(four, 3);
+  assert.equal(r.accepted.length, 3);
+  assert.equal(r.tooMany, true);
+  assert.equal(r.wrongType, false);
+  const r0 = rules.planAdd([img('a'), img('b'), img('c')], 0);
+  assert.equal(r0.accepted.length, 3);
+  assert.equal(r0.tooMany, false);
+  const seven = [1, 2, 3, 4, 5, 6, 7].map((n) => img('p' + n));
+  const r7 = rules.planAdd(seven, 0);
+  assert.equal(r7.accepted.length, 6);
+  assert.equal(r7.tooMany, true);
+});
+
+test('planAdd refuses non-images without using up the cap', () => {
+  const r = rules.planAdd([{ name: 'notes.txt', type: 'text/plain' }, { name: 'a.heic', type: '' }], 5);
+  assert.equal(r.accepted.length, 1);
+  assert.equal(r.wrongType, true);
+  assert.equal(r.tooMany, false);
+});
+
+test('photoLine reports 6 photos and 1 photo correctly', () => {
+  const one = '1 photo shared with Albie.';
+  const many = '{n} photos shared with Albie.';
+  assert.equal(rules.photoLine(6, one, many), '6 photos shared with Albie.');
+  assert.equal(rules.photoLine(1, one, many), one);
+});
