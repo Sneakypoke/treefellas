@@ -151,8 +151,20 @@
     return !!(el.closest && el.closest('template'));
   }
 
-  function resolveText(path, extra) {
-    var value = get(path);
+  function insideListItem(el) {
+    return !!(el.closest && el.closest('[data-list-item]'));
+  }
+
+  // Resolve a content path. Inside a list item, a path starting with "." is relative to the item
+  // ("." alone is the item itself, for arrays of strings).
+  function resolveText(path, extra, item) {
+    var value;
+    if (path.charAt(0) === '.') {
+      if (item === undefined) value = undefined;
+      else value = path === '.' ? item : get(path.slice(1), item);
+    } else {
+      value = get(path);
+    }
     if (typeof value !== 'string' || value === '') {
       if (window.console) console.warn('[content] missing: ' + path);
       return null;
@@ -160,34 +172,75 @@
     return fill(value, extra);
   }
 
-  // Fill every [data-bind] (text) and [data-bind-attr] (attributes) under root.
-  // Values are only ever written with textContent or setAttribute, never as HTML.
-  function bind(root, extra) {
-    root = root || document;
-
-    var texts = root.querySelectorAll('[data-bind]');
-    for (var i = 0; i < texts.length; i++) {
-      var el = texts[i];
-      if (insideTemplate(el)) continue;
-      var text = resolveText(el.getAttribute('data-bind'), extra);
+  function writeBinding(el, extra, item) {
+    if (el.hasAttribute('data-bind')) {
+      var text = resolveText(el.getAttribute('data-bind'), extra, item);
       if (text !== null) el.textContent = text;
     }
-
-    var attrs = root.querySelectorAll('[data-bind-attr]');
-    for (var j = 0; j < attrs.length; j++) {
-      var node = attrs[j];
-      if (insideTemplate(node)) continue;
-      var pairs = node.getAttribute('data-bind-attr').split(';');
+    if (el.hasAttribute('data-bind-attr')) {
+      var pairs = el.getAttribute('data-bind-attr').split(';');
       for (var k = 0; k < pairs.length; k++) {
         var pair = pairs[k].trim();
         if (!pair) continue;
         var cut = pair.indexOf(':');
         if (cut < 1) continue;
         var attr = pair.slice(0, cut).trim();
-        var value = resolveText(pair.slice(cut + 1).trim(), extra);
-        if (value !== null) node.setAttribute(attr, value);
+        var value = resolveText(pair.slice(cut + 1).trim(), extra, item);
+        if (value !== null) el.setAttribute(attr, value);
       }
     }
+  }
+
+  // Fill every [data-bind] (text) and [data-bind-attr] (attributes) under root.
+  // Values are only ever written with textContent or setAttribute, never as HTML.
+  // Elements inside list templates or rendered list items are skipped here; renderLists fills those.
+  function bind(root, extra) {
+    root = root || document;
+    var nodes = root.querySelectorAll('[data-bind], [data-bind-attr]');
+    for (var i = 0; i < nodes.length; i++) {
+      if (insideTemplate(nodes[i]) || insideListItem(nodes[i])) continue;
+      writeBinding(nodes[i], extra);
+    }
+  }
+
+  // Render every [data-list="path"] under root: one clone of its <template> per array item.
+  function renderLists(root, extra) {
+    root = root || document;
+    var lists = root.querySelectorAll('[data-list]');
+    for (var i = 0; i < lists.length; i++) {
+      var list = lists[i];
+      var items = get(list.getAttribute('data-list'));
+      var tpl = null;
+      for (var c = 0; c < list.children.length; c++) {
+        if (list.children[c].tagName === 'TEMPLATE') {
+          tpl = list.children[c];
+          break;
+        }
+      }
+      if (!tpl) continue;
+
+      var old = list.querySelectorAll(':scope > [data-list-item]');
+      for (var o = 0; o < old.length; o++) list.removeChild(old[o]);
+
+      if (!Array.isArray(items)) {
+        if (window.console) console.warn('[content] not a list: ' + list.getAttribute('data-list'));
+        continue;
+      }
+      for (var n = 0; n < items.length; n++) {
+        var clone = tpl.content.firstElementChild ? tpl.content.firstElementChild.cloneNode(true) : null;
+        if (!clone) break;
+        clone.setAttribute('data-list-item', '');
+        clone.setAttribute('data-index', String(n));
+        var bound = [clone].concat(Array.prototype.slice.call(clone.querySelectorAll('[data-bind], [data-bind-attr]')));
+        for (var b = 0; b < bound.length; b++) writeBinding(bound[b], extra, items[n]);
+        list.appendChild(clone);
+      }
+    }
+  }
+
+  function refresh(extra) {
+    renderLists(document, extra);
+    bind(document, extra);
   }
 
   function injectSprite() {
@@ -207,12 +260,17 @@
     for (var i = 0; i < sections.length; i++) {
       found[sections[i].getAttribute('data-section')] = sections[i];
       sections[i].hidden = true;
+      sections[i].removeAttribute('data-band');
     }
+    var visible = 0;
     for (var j = 0; j < order.length; j++) {
       var s = found[order[j]];
-      if (s) {
+      if (s && s.hidden) {
         s.hidden = false;
         main.appendChild(s);
+        // Bands alternate --bg then --surface in rendered order, whatever the order says.
+        s.setAttribute('data-band', visible % 2 === 0 ? 'bg' : 'surface');
+        visible += 1;
       }
     }
   }
@@ -251,6 +309,7 @@
     get: get,
     fill: fill,
     bind: bind,
+    renderLists: renderLists,
 
     setLook: function (look) {
       var v = okLook(look);
@@ -265,7 +324,7 @@
       var v = okName(index);
       if (v === null) return;
       state.name = v;
-      bind(document);
+      refresh();
       saveState();
       notify();
     },
@@ -284,7 +343,7 @@
       state.name = DEFAULTS.name;
       state.route = DEFAULTS.route;
       applyLook();
-      bind(document);
+      refresh();
       notify();
     },
 
@@ -303,6 +362,6 @@
   readState();
   injectSprite();
   orderSections();
-  bind(document);
+  refresh();
   applyLook();
 })();

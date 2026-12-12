@@ -51,7 +51,92 @@
       </div>
     </div>
   </section>
+
+  <section data-section="services" id="services">
+    <div class="container">
+      <h2 data-bind="services.heading"></h2>
+      <div class="services-grid" data-list="services.items">
+        <template>
+          <div class="card">
+            <svg class="icon icon--card" aria-hidden="true" focusable="false"><use data-bind-attr="href:.icon"></use></svg>
+            <h3 class="card__title" data-bind=".title"></h3>
+            <p class="card__blurb" data-bind=".blurb"></p>
+          </div>
+        </template>
+      </div>
+    </div>
+  </section>
+
+  <section data-section="audience" id="audience">
+    <div class="container">
+      <h2 data-bind="audience.heading"></h2>
+      <div class="audience-list" data-list="audience.items">
+        <template>
+          <div class="card">
+            <h3 class="card__title" data-bind=".title"></h3>
+            <p class="card__body" data-bind=".body"></p>
+          </div>
+        </template>
+      </div>
+    </div>
+  </section>
+
+  <section data-section="areas" id="areas">
+    <div class="container">
+      <h2 data-bind="areas.heading"></h2>
+      <div class="area-grid" data-list="areas.items">
+        <template>
+          <div class="chip">
+            <span class="chip__name" data-bind=".name"></span>
+            <span class="chip__suburbs" data-bind=".suburbs"></span>
+          </div>
+        </template>
+      </div>
+      <p class="areas__note" data-bind="areas.note"></p>
+    </div>
+  </section>
+
+  <section data-section="about" id="about">
+    <div class="container">
+      <h2 data-bind="about.heading"></h2>
+      <div class="about__text">
+        <p data-bind="about.p1"></p>
+        <p data-bind="about.p2"></p>
+        <ul class="tick-list" data-list="about.ticks">
+          <template>
+            <li><svg class="icon icon--tick" aria-hidden="true" focusable="false"><use href="#i-tick"></use></svg><span data-bind="."></span></li>
+          </template>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section data-section="cta" id="cta">
+    <div class="container cta__inner">
+      <h2 data-bind="cta.heading"></h2>
+      <p data-bind="cta.body"></p>
+      <div class="cta__actions">
+        <a class="btn btn--primary" href="quote.html" data-bind="cta.primary"></a>
+        <button type="button" class="btn btn--secondary" data-demo="call">
+          <svg class="btn__icon" aria-hidden="true" focusable="false"><use href="#i-phone"></use></svg>
+          <span data-bind="cta.secondary"></span>
+        </button>
+      </div>
+    </div>
+  </section>
 </main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="wordmark">
+      <svg class="wordmark__icon" aria-hidden="true" focusable="false"><use href="#logo-palm"></use></svg>
+      <span class="wordmark__name" data-bind="brand.wordmark"></span>
+    </div>
+    <p class="footer__phone" data-bind="footer.phone"></p>
+    <p class="footer__areas" data-bind="footer.areas"></p>
+    <p class="footer__copy" data-bind="footer.copyright"></p>
+  </div>
+</footer>
 
 <div class="demo-group" data-demo-ui role="group" data-bind-attr="aria-label:demo.groupLabel">
   <div class="segmented">
