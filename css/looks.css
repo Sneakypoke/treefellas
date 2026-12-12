@@ -61,6 +61,7 @@ html[data-look="a"] {
   --toast-text: #0E0E0E;
   --photo-filter: grayscale(1) contrast(1.05);
   --scrim: rgba(0, 0, 0, 0.6);
+  --lightbox-backdrop: rgba(0, 0, 0, 0.9);
 
   --radius-control: 0px;
   --radius-card: 0px;
@@ -95,6 +96,7 @@ html[data-look="b"] {
   --toast-text: #F6F8F2;
   --photo-filter: none;
   --scrim: rgba(27, 42, 31, 0.55);
+  --lightbox-backdrop: rgba(0, 0, 0, 0.9);
 
   --radius-control: 12px;
   --radius-card: 16px;

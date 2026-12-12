@@ -351,15 +351,24 @@ export async function probe(url, options = {}, steps = []) {
           break;
         }
         case 'click': {
-          const box = await evaluate(`(() => {
+          // Smooth scrolling may still be running from an earlier step, so re-read the position until it holds still.
+          const locate = `(() => {
             const el = document.querySelector(${q(step.arg)});
             if (!el) return null;
-            el.scrollIntoView({ block: 'center', inline: 'center' });
+            el.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' });
             const r = el.getBoundingClientRect();
             return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
-          })()`);
+          })()`;
+          let box = await evaluate(locate);
           if (!box) throw new StepFail(`FAIL click: no element matches ${step.arg}`);
-          await sleep(50);
+          for (let tries = 0; tries < 20; tries++) {
+            await sleep(50);
+            const again = await evaluate(locate);
+            if (!again) break;
+            const still = Math.abs(again.x - box.x) < 0.5 && Math.abs(again.y - box.y) < 0.5;
+            box = again;
+            if (still) break;
+          }
           const base = { x: box.x, y: box.y, button: 'left', clickCount: 1 };
           await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: box.x, y: box.y });
           await send('Input.dispatchMouseEvent', { ...base, type: 'mousePressed' });

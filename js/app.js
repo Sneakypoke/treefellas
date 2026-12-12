@@ -590,6 +590,103 @@
     }
   });
 
+  // Lightbox: one native <dialog> shared by every gallery tile. showModal keeps focus inside and gives Escape.
+  var lightbox = {
+    index: 0,
+    opener: null,
+    dialog: function () { return document.getElementById('lightbox'); },
+    items: function () {
+      var list = SITE.gallery && SITE.gallery.items;
+      return Array.isArray(list) ? list : [];
+    },
+    show: function (n) {
+      var dlg = this.dialog();
+      var items = this.items();
+      if (!dlg || !items.length) return;
+      this.index = ((n % items.length) + items.length) % items.length;
+      var item = items[this.index];
+      var img = dlg.querySelector('.lightbox__img');
+      var frame = dlg.querySelector('.lightbox__frame');
+      var cap = dlg.querySelector('.lightbox__caption');
+      if (!img) return;
+      // Clear any earlier failure so the next photo gets a fresh try.
+      if (frame) {
+        frame.classList.remove('is-broken');
+        var oldAlt = frame.querySelector('.photo-frame__alt');
+        if (oldAlt) frame.removeChild(oldAlt);
+      }
+      img.hidden = false;
+      img.setAttribute('alt', String(item.alt || ''));
+      img.setAttribute('src', String(item.file || ''));
+      if (cap) cap.textContent = String(item.caption || '');
+    },
+    open: function (n, opener) {
+      var dlg = this.dialog();
+      if (!dlg || typeof dlg.showModal !== 'function') return;
+      this.opener = opener || null;
+      this.show(n);
+      if (!dlg.open) dlg.showModal();
+    },
+    step: function (by) {
+      this.show(this.index + by);
+    },
+    close: function () {
+      var dlg = this.dialog();
+      if (dlg && dlg.open) dlg.close();
+    }
+  };
+
+  function indexGalleryTiles() {
+    var tiles = document.querySelectorAll('.gallery-grid > [data-list-item]');
+    for (var i = 0; i < tiles.length; i++) {
+      tiles[i].setAttribute('data-gallery-index', tiles[i].getAttribute('data-index'));
+    }
+  }
+
+  function initLightbox() {
+    var dlg = lightbox.dialog();
+    if (!dlg) return;
+    var big = dlg.querySelector('.lightbox__img');
+    if (big) guardImage(big);
+
+    dlg.addEventListener('close', function () {
+      var opener = lightbox.opener;
+      lightbox.opener = null;
+      if (opener && document.body.contains(opener) && opener.focus) opener.focus();
+    });
+
+    dlg.addEventListener('click', function (e) {
+      var t = e.target;
+      if (t === dlg) {
+        lightbox.close();
+        return;
+      }
+      if (!t || !t.closest) return;
+      if (t.closest('[data-lightbox-close]')) lightbox.close();
+      else if (t.closest('[data-lightbox-prev]')) lightbox.step(-1);
+      else if (t.closest('[data-lightbox-next]')) lightbox.step(1);
+    });
+
+    dlg.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        lightbox.step(-1);
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        lightbox.step(1);
+      }
+    });
+
+    document.addEventListener('click', function (e) {
+      var t = e.target && e.target.closest ? e.target : null;
+      if (!t) return;
+      var tile = t.closest('.tile[data-gallery-index]');
+      if (!tile) return;
+      var n = asInt(tile.getAttribute('data-gallery-index'));
+      if (n !== null) lightbox.open(n, tile);
+    });
+  }
+
   // Hide the sticky bar while a text field has focus (on-screen keyboard open).
   function isTextField(el) {
     if (!el || !el.tagName) return false;
@@ -642,6 +739,8 @@
   injectSprite();
   orderSections();
   refresh();
+  indexGalleryTiles();
+  initLightbox();
   applyLook();
   watchSections();
 })();

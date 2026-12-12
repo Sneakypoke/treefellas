@@ -77,6 +77,13 @@ window.SITE = {
     ]
   },
 
+  lightbox: {
+    close: "Close photo",
+    prev: "Previous photo",
+    next: "Next photo",
+    label: "Photo viewer"
+  },
+
   about: {
     heading: "Meet Albie",
     imageAlt: "Tree felling tools",
