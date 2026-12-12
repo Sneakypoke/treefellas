@@ -34,6 +34,14 @@
       <svg class="wordmark__icon" aria-hidden="true" focusable="false"><use href="#logo-palm"></use></svg>
       <span class="wordmark__name" data-bind="brand.wordmark"></span>
     </a>
+    <nav class="site-nav" data-bind-attr="aria-label:nav.label">
+      <a href="#services" data-bind="nav.services"></a>
+      <a href="#areas" data-bind="nav.areas"></a>
+      <a href="#gallery" data-bind="nav.gallery"></a>
+      <a href="#about" data-bind="nav.about"></a>
+    </nav>
+    <span class="header__phone" data-bind="header.phone"></span>
+    <a class="btn btn--primary header__quote" href="quote.html" data-bind="header.quote"></a>
   </div>
 </header>
 
@@ -137,6 +145,22 @@
     <p class="footer__copy" data-bind="footer.copyright"></p>
   </div>
 </footer>
+
+<div class="sticky-bar">
+  <button type="button" class="btn btn--secondary" data-demo="call" data-bind-attr="aria-label:sticky.call">
+    <svg class="btn__icon" aria-hidden="true" focusable="false"><use href="#i-phone"></use></svg>
+    <span class="label-short" data-bind="sticky.callShort"></span>
+    <span class="label-long" data-bind="sticky.call"></span>
+  </button>
+  <button type="button" class="btn btn--secondary" data-demo="whatsapp" data-bind-attr="aria-label:sticky.whatsapp">
+    <svg class="btn__icon" aria-hidden="true" focusable="false"><use href="#i-whatsapp"></use></svg>
+    <span class="label-short" data-bind="sticky.whatsappShort"></span>
+    <span class="label-long" data-bind="sticky.whatsapp"></span>
+  </button>
+  <a class="btn btn--primary" href="quote.html" data-bind-attr="aria-label:sticky.quote" data-bind="sticky.quote"></a>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
 
 <div class="demo-group" data-demo-ui role="group" data-bind-attr="aria-label:demo.groupLabel">
   <div class="segmented">

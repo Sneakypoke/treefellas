@@ -88,6 +88,32 @@ window.SITE = {
     phone: "{phone}"
   },
 
+  nav: {
+    label: "Main",
+    services: "Services",
+    areas: "Where we work",
+    gallery: "Gallery",
+    about: "About"
+  },
+
+  header: {
+    phone: "{phone}",
+    quote: "Get a free quote"
+  },
+
+  sticky: {
+    call: "Call Albie",
+    callShort: "Call",
+    "whatsapp": "WhatsApp Albie",
+    whatsappShort: "WhatsApp",
+    quote: "Get a quote"
+  },
+
+  toast: {
+    call: "Demo only. On the real site this calls Albie.",
+    "whatsapp": "Demo only. On the real site this opens WhatsApp."
+  },
+
   demo: {
     groupLabel: "Demo controls",
     lookA: "Look A",

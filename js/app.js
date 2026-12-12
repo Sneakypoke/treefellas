@@ -354,14 +354,96 @@
 
   window.TF = TF;
 
+  // Demo toast: one shared live region. A new message replaces the text and restarts the timer.
+  var toastTimer = null;
+
+  function hideToast() {
+    var el = document.getElementById('toast');
+    if (!el) return;
+    if (toastTimer) window.clearTimeout(toastTimer);
+    toastTimer = null;
+    el.classList.remove('is-visible');
+    window.setTimeout(function () {
+      if (!el.classList.contains('is-visible')) el.textContent = '';
+    }, 200);
+  }
+
+  TF.toast = function (message) {
+    var el = document.getElementById('toast');
+    if (!el || typeof message !== 'string') return;
+    el.textContent = message;
+    el.classList.add('is-visible');
+    if (toastTimer) window.clearTimeout(toastTimer);
+    toastTimer = window.setTimeout(hideToast, 3000);
+  };
+
   document.addEventListener('click', function (e) {
-    var target = e.target && e.target.closest ? e.target.closest('[data-set-look]') : null;
-    if (target) TF.setLook(target.getAttribute('data-set-look'));
+    var t = e.target && e.target.closest ? e.target : null;
+    if (!t) return;
+
+    var look = t.closest('[data-set-look]');
+    if (look) TF.setLook(look.getAttribute('data-set-look'));
+
+    var demo = t.closest('[data-demo]');
+    if (demo) {
+      var kind = demo.getAttribute('data-demo');
+      if (kind === 'call' && SITE.toast) TF.toast(fill(SITE.toast.call));
+      if (kind === 'whatsapp' && SITE.toast) TF.toast(fill(SITE.toast.whatsapp));
+    }
+
+    if (t.closest('#toast')) hideToast();
   });
+
+  // Hide the sticky bar while a text field has focus (on-screen keyboard open).
+  function isTextField(el) {
+    if (!el || !el.tagName) return false;
+    if (el.tagName === 'TEXTAREA') return true;
+    if (el.tagName !== 'INPUT') return false;
+    var type = (el.getAttribute('type') || 'text').toLowerCase();
+    return ['button', 'checkbox', 'file', 'image', 'radio', 'range', 'reset', 'submit', 'color', 'hidden'].indexOf(type) === -1;
+  }
+
+  document.addEventListener('focusin', function (e) {
+    if (isTextField(e.target)) document.documentElement.classList.add('kb-open');
+  });
+
+  document.addEventListener('focusout', function (e) {
+    if (isTextField(e.target)) document.documentElement.classList.remove('kb-open');
+  });
+
+  // Mark the nav link of the section in view (the nav itself only shows from 900px).
+  function watchSections() {
+    if (!('IntersectionObserver' in window)) return;
+    var links = document.querySelectorAll('.site-nav a[href^="#"]');
+    if (!links.length) return;
+    var map = {};
+    for (var i = 0; i < links.length; i++) map[links[i].getAttribute('href').slice(1)] = links[i];
+
+    function setCurrent(id) {
+      for (var key in map) {
+        if (Object.prototype.hasOwnProperty.call(map, key)) {
+          if (key === id) map[key].setAttribute('aria-current', 'location');
+          else map[key].removeAttribute('aria-current');
+        }
+      }
+    }
+
+    var observer = new IntersectionObserver(function (entries) {
+      for (var n = 0; n < entries.length; n++) {
+        if (entries[n].isIntersecting) setCurrent(entries[n].target.id);
+      }
+    }, { rootMargin: '-30% 0px -60% 0px' });
+
+    var sections = document.querySelectorAll('main > section[id]');
+    for (var j = 0; j < sections.length; j++) {
+      if (!sections[j].hidden && map[sections[j].id]) observer.observe(sections[j]);
+    }
+  }
 
   readState();
   injectSprite();
   orderSections();
   refresh();
   applyLook();
+  watchSections();
 })();
