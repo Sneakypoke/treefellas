@@ -271,6 +271,7 @@
     renderLists(document, extra);
     bind(document, extra);
     guardImages(document);
+    indexGalleryTiles();
     syncNameRadios();
     updatePressed();
   }
@@ -739,7 +740,6 @@
   injectSprite();
   orderSections();
   refresh();
-  indexGalleryTiles();
   initLightbox();
   applyLook();
   watchSections();
