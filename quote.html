@@ -118,10 +118,31 @@
           </p>
         </div>
 
-        <div class="field field--photos" role="group" aria-labelledby="photos-label">
+        <div class="route-strip" data-demo-ui>
+          <span data-bind="quote.routeStrip"></span>
+          <div class="segmented">
+            <button type="button" class="segmented__btn" data-set-route="1" aria-pressed="true" data-bind="demo.route1"></button>
+            <button type="button" class="segmented__btn" data-set-route="2" aria-pressed="false" data-bind="demo.route2"></button>
+          </div>
+        </div>
+
+        <div class="field field--photos" data-field="photos" role="group" aria-labelledby="photos-label">
           <span class="field__label" id="photos-label" data-bind="quote.photosLabel"></span>
           <div data-route-block="1">
             <p class="photo-explain" data-bind="quote.route1Explain"></p>
+          </div>
+          <div class="photo-block" data-route-block="2" hidden>
+            <button type="button" class="btn btn--secondary photo-add" data-photo-add>
+              <svg class="btn__icon" aria-hidden="true" focusable="false"><use href="#i-camera"></use></svg>
+              <span data-bind="quote.route2Add"></span>
+            </button>
+            <input id="photos" class="visually-hidden" type="file" accept="image/*" multiple tabindex="-1" data-bind-attr="aria-label:quote.photosLabel">
+            <p class="photo-hint" data-bind="quote.route2Hint"></p>
+            <p class="field__error" id="err-photos" data-error-for="photos" hidden>
+              <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-alert"></use></svg>
+              <span class="photo-error__text"></span>
+            </p>
+            <div class="thumbs"></div>
           </div>
         </div>
 

@@ -376,9 +376,144 @@
       updateRoute();
     });
 
+    // ---- Photo route 2: photos stay on this device as object URLs, nothing is uploaded ----
+    var photoInput = document.getElementById('photos');
+    var thumbs = form.querySelector('.thumbs');
+    var hintEl = form.querySelector('.photo-hint');
+    var photoErr = errorEl('photos');
+    var photoErrText = photoErr ? photoErr.querySelector('.photo-error__text') : null;
+
+    function showPhotoError(msg) {
+      if (!photoErr || !photoErrText) return;
+      photoErrText.textContent = msg;
+      photoErr.hidden = false;
+    }
+
+    function clearPhotoError() {
+      if (!photoErr || !photoErrText) return;
+      photoErrText.textContent = '';
+      photoErr.hidden = true;
+    }
+
+    function updateHint() {
+      if (hintEl) hintEl.textContent = photoHint(photos.length, text('quote.route2Hint'), text('quote.route2HintFilled'));
+    }
+
+    function revokeAll() {
+      for (var i = 0; i < photos.length; i++) window.URL.revokeObjectURL(photos[i].url);
+    }
+
+    function fallbackTile(thumb, name) {
+      if (thumb.classList.contains('is-fallback')) return;
+      thumb.classList.add('is-fallback');
+      var img = thumb.querySelector('img');
+      if (img) img.hidden = true;
+      var tile = document.createElement('div');
+      tile.className = 'thumb__tile';
+      var icon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      icon.setAttribute('class', 'icon');
+      icon.setAttribute('aria-hidden', 'true');
+      icon.setAttribute('focusable', 'false');
+      var use = document.createElementNS('http://www.w3.org/2000/svg', 'use');
+      use.setAttribute('href', '#i-camera');
+      icon.appendChild(use);
+      var label = document.createElement('span');
+      label.className = 'thumb__name';
+      label.textContent = name;
+      tile.appendChild(icon);
+      tile.appendChild(label);
+      thumb.insertBefore(tile, thumb.firstChild);
+    }
+
+    function renderThumbs() {
+      if (!thumbs) return;
+      while (thumbs.firstChild) thumbs.removeChild(thumbs.firstChild);
+      for (var i = 0; i < photos.length; i++) {
+        var item = photos[i];
+        var thumb = document.createElement('div');
+        thumb.className = 'thumb';
+        var img = document.createElement('img');
+        img.className = 'thumb__img';
+        img.setAttribute('width', '96');
+        img.setAttribute('height', '96');
+        img.setAttribute('alt', '');
+        img.addEventListener('error', fallbackTile.bind(null, thumb, item.file.name));
+        img.setAttribute('src', item.url);
+        thumb.appendChild(img);
+        var rm = document.createElement('button');
+        rm.type = 'button';
+        rm.className = 'thumb__remove';
+        rm.setAttribute('data-photo-remove', String(i));
+        rm.setAttribute('aria-label', TF.fill(text('quote.removePhoto'), { n: i + 1 }));
+        var x = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        x.setAttribute('class', 'icon');
+        x.setAttribute('aria-hidden', 'true');
+        x.setAttribute('focusable', 'false');
+        var xu = document.createElementNS('http://www.w3.org/2000/svg', 'use');
+        xu.setAttribute('href', '#i-close');
+        x.appendChild(xu);
+        rm.appendChild(x);
+        thumb.appendChild(rm);
+        thumbs.appendChild(thumb);
+      }
+      updateHint();
+    }
+
+    function addFiles(list) {
+      var plan = planAdd(Array.prototype.slice.call(list), photos.length);
+      for (var i = 0; i < plan.accepted.length; i++) {
+        photos.push({ file: plan.accepted[i], url: window.URL.createObjectURL(plan.accepted[i]) });
+      }
+      renderThumbs();
+      if (plan.tooMany) showPhotoError(text('errors.photosTooMany'));
+      else if (plan.wrongType) showPhotoError(text('errors.photosType'));
+      else clearPhotoError();
+    }
+
+    form.addEventListener('click', function (e) {
+      var t = e.target && e.target.closest ? e.target : null;
+      if (!t) return;
+      if (t.closest('[data-photo-add]') && photoInput) {
+        photoInput.click();
+        return;
+      }
+      var rm = t.closest('[data-photo-remove]');
+      if (rm) {
+        var at = Number(rm.getAttribute('data-photo-remove'));
+        if (at >= 0 && at < photos.length) {
+          window.URL.revokeObjectURL(photos[at].url);
+          photos.splice(at, 1);
+          renderThumbs();
+          if (photos.length <= MAX_PHOTOS) clearPhotoError();
+          var next = thumbs ? thumbs.querySelector('[data-photo-remove]') : null;
+          if (next) next.focus();
+          else if (photoInput) form.querySelector('[data-photo-add]').focus();
+        }
+      }
+    });
+
+    if (photoInput) {
+      photoInput.addEventListener('change', function () {
+        addFiles(photoInput.files || []);
+        // Reset so the same file can be chosen again.
+        photoInput.value = '';
+      });
+    }
+
+    window.addEventListener('pagehide', revokeAll);
+    // A page restored from the back/forward cache lost its object URLs on pagehide: make fresh ones.
+    window.addEventListener('pageshow', function (e) {
+      if (!e.persisted || !photos.length) return;
+      for (var i = 0; i < photos.length; i++) photos[i].url = window.URL.createObjectURL(photos[i].file);
+      renderThumbs();
+    });
+
+    TF.onChange(updateHint);
+
     restore();
     growJob();
     updateRoute();
+    updateHint();
   }
 
   // -------------------------------------------------------------- result page

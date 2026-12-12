@@ -1453,3 +1453,143 @@ fieldset.field[aria-invalid="true"] {
 .sent .sent__actions {
   margin-top: var(--space-xl);
 }
+
+/* Photo route strip and Route 2 photo block */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.route-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  margin-bottom: calc(var(--space-sm) * -1);
+  padding: var(--space-sm);
+  border: 1px dashed var(--border);
+  font-family: var(--font-label);
+  font-size: var(--fs-label);
+  font-weight: 700;
+  line-height: 1.4;
+  text-transform: var(--case-label);
+  letter-spacing: var(--track-label);
+}
+
+.route-strip .segmented {
+  gap: var(--space-xs);
+}
+
+.photo-block {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-sm);
+}
+
+.photo-block .photo-add {
+  width: 100%;
+}
+
+@media (min-width: 600px) {
+  .photo-block .photo-add {
+    width: auto;
+  }
+}
+
+.photo-hint {
+  color: var(--text-muted);
+  font-family: var(--font-label);
+  font-size: var(--fs-label);
+  font-weight: 700;
+  line-height: 1.4;
+  text-transform: var(--case-label);
+  letter-spacing: var(--track-label);
+}
+
+.thumbs {
+  display: grid;
+  grid-template-columns: repeat(3, 96px);
+  gap: var(--space-sm);
+}
+
+.thumbs:empty {
+  display: none;
+}
+
+.thumb {
+  position: relative;
+  width: 96px;
+  height: 96px;
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  overflow: hidden;
+}
+
+.thumb__img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: var(--photo-filter);
+}
+
+.thumb__tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xs);
+  width: 100%;
+  height: 100%;
+  padding: var(--space-xs);
+  background: var(--surface);
+  color: var(--text-muted);
+}
+
+.thumb__name {
+  max-width: 100%;
+  font-family: var(--font-label);
+  font-size: var(--fs-label);
+  line-height: 1.4;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 48px target in the top right corner, 24px visible icon on a solid chip so it reads over any photo */
+.thumb__remove {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--on-accent);
+  cursor: pointer;
+}
+
+.thumb__remove .icon {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.thumb__remove:focus-visible {
+  outline-offset: -4px;
+}
