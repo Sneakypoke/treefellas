@@ -116,6 +116,22 @@
     </div>
   </section>
 
+  <section data-section="gallery" id="gallery">
+    <div class="container">
+      <h2 data-bind="gallery.heading"></h2>
+      <div class="gallery-grid" data-list="gallery.items">
+        <template>
+          <button type="button" class="tile">
+            <figure class="photo-frame">
+              <img class="photo" width="800" height="600" loading="lazy" data-bind-attr="src:.file;alt:.alt">
+            </figure>
+            <span class="tile__caption" data-bind=".caption"></span>
+          </button>
+        </template>
+      </div>
+    </div>
+  </section>
+
   <section data-section="about" id="about">
     <div class="container">
       <h2 data-bind="about.heading"></h2>

@@ -65,6 +65,18 @@ window.SITE = {
     ]
   },
 
+  gallery: {
+    heading: "A look at the work",
+    items: [
+      { file: "assets/img/g1-felling.jpg", alt: "Tree felling", caption: "Tree felling" },
+      { file: "assets/img/g2-palm.jpg", alt: "Palm tree being trimmed", caption: "Palm trimming" },
+      { file: "assets/img/g3-lawn.jpg", alt: "Instant lawn being laid", caption: "Instant lawn" },
+      { file: "assets/img/g4-refuse.jpg", alt: "Garden refuse being removed", caption: "Garden refuse removal" },
+      { file: "assets/img/g5-stump.jpg", alt: "Stump removal", caption: "Stump removal" },
+      { file: "assets/img/g6-clearing.jpg", alt: "Site clearing", caption: "Site clearing" }
+    ]
+  },
+
   about: {
     heading: "Meet Albie",
     imageAlt: "Tree felling tools",
