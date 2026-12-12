@@ -8,7 +8,7 @@
   var NAME_COUNT = Array.isArray(SITE.names) && SITE.names.length ? SITE.names.length : 1;
   var DEFAULTS = { look: 'a', name: 0, route: 1 };
 
-  var state = { look: DEFAULTS.look, name: DEFAULTS.name, route: DEFAULTS.route };
+  var state = { look: DEFAULTS.look, name: DEFAULTS.name, route: DEFAULTS.route, clean: false };
   var listeners = [];
 
   // Storage with an in-memory fallback, for browsers that block it (private mode, strict settings).
@@ -241,6 +241,8 @@
   function refresh(extra) {
     renderLists(document, extra);
     bind(document, extra);
+    syncNameRadios();
+    updatePressed();
   }
 
   function injectSprite() {
@@ -281,6 +283,22 @@
       var on = buttons[i].getAttribute('data-set-look') === state.look;
       buttons[i].setAttribute('aria-pressed', on ? 'true' : 'false');
     }
+    var routes = document.querySelectorAll('[data-set-route]');
+    for (var j = 0; j < routes.length; j++) {
+      var active = Number(routes[j].getAttribute('data-set-route')) === state.route;
+      routes[j].setAttribute('aria-pressed', active ? 'true' : 'false');
+    }
+  }
+
+  // Name radios in the demo panel are re-rendered with the lists, so set value and checked after each render.
+  function syncNameRadios() {
+    var radios = document.querySelectorAll('input[name="demo-name"]');
+    for (var i = 0; i < radios.length; i++) {
+      var row = radios[i].closest('[data-list-item]');
+      var index = row ? row.getAttribute('data-index') : String(i);
+      radios[i].value = index;
+      radios[i].checked = Number(index) === state.name;
+    }
   }
 
   function applyLook() {
@@ -302,6 +320,29 @@
     } else {
       root.classList.remove('no-transition');
     }
+  }
+
+  // Clean mode lives in sessionStorage (this tab only): ?clean=1 on, ?clean=0 off. Anything else is ignored.
+  function readClean() {
+    var memKey = 'sess:tf-clean';
+    var param = urlParam('clean');
+    try {
+      if (param === '1') window.sessionStorage.setItem('tf-clean', '1');
+      else if (param === '0') window.sessionStorage.removeItem('tf-clean');
+      state.clean = window.sessionStorage.getItem('tf-clean') === '1';
+      return;
+    } catch (e) {
+      // storage blocked: keep the flag in memory for this page
+    }
+    if (param === '1') memory[memKey] = '1';
+    else if (param === '0') delete memory[memKey];
+    state.clean = memory[memKey] === '1';
+  }
+
+  function applyClean() {
+    var root = document.documentElement;
+    if (state.clean) root.setAttribute('data-clean', '');
+    else root.removeAttribute('data-clean');
   }
 
   var TF = {
@@ -333,6 +374,7 @@
       var v = okRoute(route);
       if (v === null) return;
       state.route = v;
+      updatePressed();
       saveState();
       notify();
     },
@@ -394,6 +436,129 @@
     if (t.closest('#toast')) hideToast();
   });
 
+  // Demo panel: opened by the sliders button, closed by an option, a tap outside or Escape.
+  function panelEl() {
+    return document.getElementById('demo-panel');
+  }
+
+  function moreBtn() {
+    return document.querySelector('[data-demo-more]');
+  }
+
+  function panelOpen() {
+    var p = panelEl();
+    return !!p && !p.hidden;
+  }
+
+  function openPanel() {
+    var p = panelEl();
+    var btn = moreBtn();
+    if (!p || !btn) return;
+    p.hidden = false;
+    btn.setAttribute('aria-expanded', 'true');
+    var first = p.querySelector('input[name="demo-name"]:checked') || p.querySelector('input, button');
+    if (first) first.focus();
+  }
+
+  function closePanel(returnFocus) {
+    var p = panelEl();
+    var btn = moreBtn();
+    if (!p || p.hidden) return;
+    p.hidden = true;
+    if (btn) {
+      btn.setAttribute('aria-expanded', 'false');
+      if (returnFocus !== false) btn.focus();
+    }
+  }
+
+  function panelFocusables() {
+    var p = panelEl();
+    var out = [];
+    if (!p) return out;
+    var all = p.querySelectorAll('input, button');
+    var radioDone = false;
+    for (var i = 0; i < all.length; i++) {
+      var el = all[i];
+      if (el.type === 'radio') {
+        // A radio group is one tab stop: the checked one.
+        if (!el.checked) continue;
+        radioDone = true;
+      }
+      out.push(el);
+    }
+    if (!radioDone) {
+      var firstRadio = p.querySelector('input[type="radio"]');
+      if (firstRadio) out.unshift(firstRadio);
+    }
+    return out;
+  }
+
+  document.addEventListener('click', function (e) {
+    var t = e.target && e.target.closest ? e.target : null;
+    if (!t) return;
+
+    if (t.closest('[data-demo-more]')) {
+      if (panelOpen()) closePanel(true);
+      else openPanel();
+      return;
+    }
+
+    var route = t.closest('[data-set-route]');
+    if (route) {
+      TF.setRoute(route.getAttribute('data-set-route'));
+      if (route.closest('#demo-panel')) closePanel(true);
+      return;
+    }
+
+    if (t.closest('[data-demo-reset]')) {
+      TF.reset();
+      closePanel(true);
+    }
+  });
+
+  document.addEventListener('change', function (e) {
+    var t = e.target;
+    if (t && t.matches && t.matches('input[name="demo-name"]')) {
+      TF.setName(t.value);
+      closePanel(true);
+    }
+  });
+
+  document.addEventListener('pointerdown', function (e) {
+    if (!panelOpen()) return;
+    var t = e.target;
+    if (t && t.closest && (t.closest('#demo-panel') || t.closest('.demo-group'))) return;
+    closePanel(false);
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (!panelOpen()) return;
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      closePanel(true);
+      return;
+    }
+    if (e.key === 'Tab') {
+      var items = panelFocusables();
+      var btn = moreBtn();
+      if (btn) items.push(btn);
+      if (!items.length) return;
+      var first = items[0];
+      var last = items[items.length - 1];
+      var active = document.activeElement;
+      if (e.shiftKey && active === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && active === last) {
+        e.preventDefault();
+        first.focus();
+      } else if (!panelEl().contains(active) && active !== btn) {
+        e.preventDefault();
+        first.focus();
+      }
+    }
+  });
+
   // Hide the sticky bar while a text field has focus (on-screen keyboard open).
   function isTextField(el) {
     if (!el || !el.tagName) return false;
@@ -441,6 +606,8 @@
   }
 
   readState();
+  readClean();
+  applyClean();
   injectSprite();
   orderSections();
   refresh();

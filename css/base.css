@@ -165,9 +165,9 @@ p {
 }
 
 /* Header nav, phone and button: shown from 900px */
-.site-nav,
-.header__phone,
-.header__quote {
+.site-header .site-nav,
+.site-header .header__phone,
+.site-header .header__quote {
   display: none;
 }
 
@@ -179,13 +179,21 @@ p {
   }
 
   .site-header .container {
-    gap: var(--space-lg);
+    gap: var(--space-md);
   }
 
-  .site-nav {
+  .site-header .wordmark {
+    flex: none;
+  }
+
+  .site-header .wordmark__name {
+    white-space: nowrap;
+  }
+
+  .site-header .site-nav {
     display: flex;
     align-items: center;
-    gap: var(--space-sm);
+    gap: 0;
     margin-left: auto;
   }
 
@@ -193,7 +201,7 @@ p {
     display: inline-flex;
     align-items: center;
     min-height: 48px;
-    padding: 0 var(--space-sm);
+    padding: 0 var(--space-xs);
     border-bottom: 2px solid transparent;
     color: var(--text);
     font-family: var(--font-label);
@@ -210,7 +218,7 @@ p {
     border-bottom-color: var(--text);
   }
 
-  .header__phone {
+  .site-header .header__phone {
     display: inline;
     font-family: var(--font-label);
     font-size: var(--fs-label);
@@ -220,8 +228,17 @@ p {
     white-space: nowrap;
   }
 
-  .header__quote {
+  .site-header .header__quote {
     display: inline-flex;
+    flex: none;
+    white-space: nowrap;
+  }
+}
+
+/* Between 900px and 1099px there is no room for the phone text beside the nav; the hero and footer still show it. */
+@media (min-width: 900px) and (max-width: 1099.98px) {
+  .site-header .header__phone {
+    display: none;
   }
 }
 
@@ -626,6 +643,112 @@ html.kb-open .sticky-bar { display: none; }
   }
 }
 
+html[data-clean] [data-demo-ui] {
+  display: none !important;
+}
+
+.demo-more {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 48px;
+  min-width: 48px;
+  height: 48px;
+  min-height: 48px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+}
+
+#demo-panel {
+  position: fixed;
+  left: var(--space-sm);
+  bottom: 128px;
+  z-index: 55;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  width: 280px;
+  max-width: calc(100vw - 16px);
+  padding: var(--space-md);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  font-family: var(--font-label);
+  font-size: var(--fs-label);
+  font-weight: 700;
+  line-height: 1.4;
+  text-transform: var(--case-label);
+  letter-spacing: var(--track-label);
+  animation: panel-in 150ms ease;
+}
+
+@keyframes panel-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@media (min-width: 900px) {
+  #demo-panel { bottom: 72px; }
+}
+
+.demo-panel__group {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.demo-panel__group legend,
+.demo-panel__legend {
+  display: block;
+  padding: 0;
+  margin-bottom: var(--space-sm);
+}
+
+.radio-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  min-height: 48px;
+  cursor: pointer;
+}
+
+.radio-row input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+.radio-row span {
+  min-width: 0;
+  text-transform: none;
+  letter-spacing: 0;
+  font-weight: 400;
+  font-size: var(--fs-body);
+}
+
+.demo-reset {
+  min-width: 48px;
+  min-height: 48px;
+  padding: 0 var(--space-sm);
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  text-transform: inherit;
+  letter-spacing: inherit;
+  text-align: left;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
 .segmented {
   display: flex;
   align-items: center;
@@ -671,6 +794,7 @@ html.no-transition *::after {
   *::before,
   *::after {
     transition: none !important;
+    animation: none !important;
   }
 
   html {

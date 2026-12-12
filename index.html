@@ -20,6 +20,13 @@
     }
     if (look) document.documentElement.setAttribute('data-look', look);
   } catch (e) {}
+  /* Clean mode: ?clean=1 hides the demo controls for this tab, ?clean=0 turns it off again. */
+  try {
+    var c = /[?&]clean=([^&#]*)/.exec(location.search);
+    if (c && c[1] === '1') sessionStorage.setItem('tf-clean', '1');
+    else if (c && c[1] === '0') sessionStorage.removeItem('tf-clean');
+    if (sessionStorage.getItem('tf-clean') === '1') document.documentElement.setAttribute('data-clean', '');
+  } catch (e) {}
 })();
 </script>
 <link rel="stylesheet" href="css/looks.css">
@@ -167,6 +174,28 @@
     <button type="button" class="segmented__btn" data-set-look="a" aria-pressed="true" data-bind="demo.lookA"></button>
     <button type="button" class="segmented__btn" data-set-look="b" aria-pressed="false" data-bind="demo.lookB"></button>
   </div>
+  <button type="button" class="demo-more" data-demo-more aria-expanded="false" aria-controls="demo-panel" data-bind-attr="aria-label:demo.more">
+    <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-sliders"></use></svg>
+  </button>
+</div>
+
+<div id="demo-panel" data-demo-ui role="dialog" hidden data-bind-attr="aria-label:demo.panelLabel">
+  <fieldset class="demo-panel__group">
+    <legend data-bind="demo.nameLabel"></legend>
+    <div data-list="names">
+      <template>
+        <label class="radio-row"><input type="radio" name="demo-name"><span data-bind="."></span></label>
+      </template>
+    </div>
+  </fieldset>
+  <div class="demo-panel__group" role="group" data-bind-attr="aria-label:demo.routeLabel">
+    <span class="demo-panel__legend" data-bind="demo.routeLabel"></span>
+    <div class="segmented">
+      <button type="button" class="segmented__btn" data-set-route="1" aria-pressed="true" data-bind="demo.route1"></button>
+      <button type="button" class="segmented__btn" data-set-route="2" aria-pressed="false" data-bind="demo.route2"></button>
+    </div>
+  </div>
+  <button type="button" class="demo-reset" data-demo-reset data-bind="demo.reset"></button>
 </div>
 
 <script src="js/content.js"></script>

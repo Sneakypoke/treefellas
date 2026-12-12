@@ -117,6 +117,13 @@ window.SITE = {
   demo: {
     groupLabel: "Demo controls",
     lookA: "Look A",
-    lookB: "Look B"
+    lookB: "Look B",
+    more: "More demo options",
+    panelLabel: "Demo options",
+    nameLabel: "Name",
+    routeLabel: "Photo route",
+    route1: "Route 1",
+    route2: "Route 2",
+    reset: "Reset demo"
   }
 };
