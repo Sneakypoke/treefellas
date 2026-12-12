@@ -1,0 +1,308 @@
+// Page script: fills the pages from js/content.js and runs the demo switches.
+// Classic script (no modules, no network requests) so it also works opened straight from disk.
+(function () {
+  'use strict';
+
+  var STORE_KEY = 'tf-demo';
+  var SITE = window.SITE || {};
+  var NAME_COUNT = Array.isArray(SITE.names) && SITE.names.length ? SITE.names.length : 1;
+  var DEFAULTS = { look: 'a', name: 0, route: 1 };
+
+  var state = { look: DEFAULTS.look, name: DEFAULTS.name, route: DEFAULTS.route };
+  var listeners = [];
+
+  // Storage with an in-memory fallback, for browsers that block it (private mode, strict settings).
+  var memory = {};
+
+  function storeGet(key) {
+    try {
+      var v = window.localStorage.getItem(key);
+      if (v !== null && v !== undefined) return v;
+    } catch (e) {
+      // fall through to memory
+    }
+    return Object.prototype.hasOwnProperty.call(memory, key) ? memory[key] : null;
+  }
+
+  function storeSet(key, value) {
+    try {
+      window.localStorage.setItem(key, value);
+      delete memory[key];
+    } catch (e) {
+      memory[key] = value;
+    }
+  }
+
+  function storeDel(key) {
+    try {
+      window.localStorage.removeItem(key);
+    } catch (e) {
+      // ignore
+    }
+    delete memory[key];
+  }
+
+  // Whitelists: anything else is ignored.
+  function asInt(v) {
+    if (typeof v === 'number' && isFinite(v) && Math.floor(v) === v) return v;
+    if (typeof v === 'string' && /^\d+$/.test(v)) return parseInt(v, 10);
+    return null;
+  }
+
+  function okLook(v) {
+    return v === 'a' || v === 'b' ? v : null;
+  }
+
+  function okName(v) {
+    var n = asInt(v);
+    return n !== null && n >= 0 && n < NAME_COUNT ? n : null;
+  }
+
+  function okRoute(v) {
+    var n = asInt(v);
+    return n === 1 || n === 2 ? n : null;
+  }
+
+  function urlParam(key) {
+    var m = new RegExp('[?&]' + key + '=([^&#]*)').exec(window.location.search);
+    if (!m) return null;
+    try {
+      return decodeURIComponent(m[1].replace(/\+/g, ' '));
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function saveState() {
+    storeSet(STORE_KEY, JSON.stringify({ look: state.look, name: state.name, route: state.route }));
+  }
+
+  function readState() {
+    var saved = null;
+    try {
+      saved = JSON.parse(storeGet(STORE_KEY) || 'null');
+    } catch (e) {
+      saved = null;
+    }
+    if (!saved || typeof saved !== 'object') saved = {};
+
+    var look = okLook(saved.look);
+    var name = okName(saved.name);
+    var route = okRoute(saved.route);
+
+    var pLook = okLook(urlParam('look'));
+    var pName = okName(urlParam('name'));
+    var pRoute = okRoute(urlParam('route'));
+    var fromUrl = pLook !== null || pName !== null || pRoute !== null;
+
+    if (pLook !== null) look = pLook;
+    if (pName !== null) name = pName;
+    if (pRoute !== null) route = pRoute;
+
+    state.look = look !== null ? look : DEFAULTS.look;
+    state.name = name !== null ? name : DEFAULTS.name;
+    state.route = route !== null ? route : DEFAULTS.route;
+
+    if (fromUrl) saveState();
+  }
+
+  function snapshot() {
+    return { look: state.look, name: state.name, route: state.route };
+  }
+
+  function notify() {
+    var copy = snapshot();
+    for (var i = 0; i < listeners.length; i++) {
+      try {
+        listeners[i](copy);
+      } catch (e) {
+        if (window.console) console.error(e);
+      }
+    }
+  }
+
+  // Resolve a dotted path such as "hero.title" or "names.1" against window.SITE.
+  function get(path, ctx) {
+    var obj = ctx === undefined ? window.SITE : ctx;
+    var parts = String(path).split('.');
+    for (var i = 0; i < parts.length; i++) {
+      if (obj === null || obj === undefined) return undefined;
+      obj = obj[parts[i]];
+    }
+    return obj;
+  }
+
+  // Replace {tokens} in a string. Unknown tokens are left as typed.
+  function fill(str, extra) {
+    if (typeof str !== 'string') return str;
+    return str.replace(/\{(\w+)\}/g, function (whole, key) {
+      if (extra && Object.prototype.hasOwnProperty.call(extra, key)) return String(extra[key]);
+      if (key === 'name') {
+        var names = SITE.names || [];
+        return names[state.name] !== undefined ? names[state.name] : whole;
+      }
+      if (key === 'phone' && SITE.phone && SITE.phone.display) return SITE.phone.display;
+      if (key === 'phoneIntl' && SITE.phone && SITE.phone.intl) return SITE.phone.intl;
+      return whole;
+    });
+  }
+
+  function insideTemplate(el) {
+    return !!(el.closest && el.closest('template'));
+  }
+
+  function resolveText(path, extra) {
+    var value = get(path);
+    if (typeof value !== 'string' || value === '') {
+      if (window.console) console.warn('[content] missing: ' + path);
+      return null;
+    }
+    return fill(value, extra);
+  }
+
+  // Fill every [data-bind] (text) and [data-bind-attr] (attributes) under root.
+  // Values are only ever written with textContent or setAttribute, never as HTML.
+  function bind(root, extra) {
+    root = root || document;
+
+    var texts = root.querySelectorAll('[data-bind]');
+    for (var i = 0; i < texts.length; i++) {
+      var el = texts[i];
+      if (insideTemplate(el)) continue;
+      var text = resolveText(el.getAttribute('data-bind'), extra);
+      if (text !== null) el.textContent = text;
+    }
+
+    var attrs = root.querySelectorAll('[data-bind-attr]');
+    for (var j = 0; j < attrs.length; j++) {
+      var node = attrs[j];
+      if (insideTemplate(node)) continue;
+      var pairs = node.getAttribute('data-bind-attr').split(';');
+      for (var k = 0; k < pairs.length; k++) {
+        var pair = pairs[k].trim();
+        if (!pair) continue;
+        var cut = pair.indexOf(':');
+        if (cut < 1) continue;
+        var attr = pair.slice(0, cut).trim();
+        var value = resolveText(pair.slice(cut + 1).trim(), extra);
+        if (value !== null) node.setAttribute(attr, value);
+      }
+    }
+  }
+
+  function injectSprite() {
+    if (typeof window.ICONS === 'string' && document.body) {
+      // Trusted constant from js/icons.js, never user data.
+      document.body.insertAdjacentHTML('afterbegin', window.ICONS);
+    }
+  }
+
+  // Order the home sections as listed in SITE.sectionOrder; hide the ones not listed.
+  function orderSections() {
+    var main = document.querySelector('main');
+    if (!main) return;
+    var order = Array.isArray(SITE.sectionOrder) ? SITE.sectionOrder : [];
+    var found = {};
+    var sections = main.querySelectorAll(':scope > section[data-section]');
+    for (var i = 0; i < sections.length; i++) {
+      found[sections[i].getAttribute('data-section')] = sections[i];
+      sections[i].hidden = true;
+    }
+    for (var j = 0; j < order.length; j++) {
+      var s = found[order[j]];
+      if (s) {
+        s.hidden = false;
+        main.appendChild(s);
+      }
+    }
+  }
+
+  function updatePressed() {
+    var buttons = document.querySelectorAll('[data-set-look]');
+    for (var i = 0; i < buttons.length; i++) {
+      var on = buttons[i].getAttribute('data-set-look') === state.look;
+      buttons[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+  }
+
+  function applyLook() {
+    var root = document.documentElement;
+    root.classList.add('no-transition');
+    root.setAttribute('data-look', state.look);
+    updatePressed();
+    var frames = 0;
+    function release() {
+      frames += 1;
+      if (frames < 2) {
+        window.requestAnimationFrame(release);
+      } else {
+        root.classList.remove('no-transition');
+      }
+    }
+    if (window.requestAnimationFrame) {
+      window.requestAnimationFrame(release);
+    } else {
+      root.classList.remove('no-transition');
+    }
+  }
+
+  var TF = {
+    state: state,
+    get: get,
+    fill: fill,
+    bind: bind,
+
+    setLook: function (look) {
+      var v = okLook(look);
+      if (v === null) return;
+      state.look = v;
+      applyLook();
+      saveState();
+      notify();
+    },
+
+    setName: function (index) {
+      var v = okName(index);
+      if (v === null) return;
+      state.name = v;
+      bind(document);
+      saveState();
+      notify();
+    },
+
+    setRoute: function (route) {
+      var v = okRoute(route);
+      if (v === null) return;
+      state.route = v;
+      saveState();
+      notify();
+    },
+
+    reset: function () {
+      storeDel(STORE_KEY);
+      state.look = DEFAULTS.look;
+      state.name = DEFAULTS.name;
+      state.route = DEFAULTS.route;
+      applyLook();
+      bind(document);
+      notify();
+    },
+
+    onChange: function (fn) {
+      if (typeof fn === 'function') listeners.push(fn);
+    }
+  };
+
+  window.TF = TF;
+
+  document.addEventListener('click', function (e) {
+    var target = e.target && e.target.closest ? e.target.closest('[data-set-look]') : null;
+    if (target) TF.setLook(target.getAttribute('data-set-look'));
+  });
+
+  readState();
+  injectSprite();
+  orderSections();
+  bind(document);
+  applyLook();
+})();

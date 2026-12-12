@@ -1,0 +1,70 @@
+/* Per-look tokens. Two blocks only: Look A (sign-black) and Look B (fresh green).
+   Colours, fonts, radii and voice live here. Layout lives in base.css and uses these tokens. */
+
+html[data-look="a"] {
+  --bg: #0E0E0E;
+  --surface: #1C1C1C;
+  --accent: #FFFFFF;
+  --accent-hover: #E6E6E6;
+  --on-accent: #0E0E0E;
+  --text: #FFFFFF;
+  --text-muted: #B8B8B8;
+  --border: #3A3A3A;
+  --error: #FF8A80;
+  --toast-bg: #FFFFFF;
+  --toast-text: #0E0E0E;
+  --photo-filter: grayscale(1) contrast(1.05);
+  --scrim: rgba(0, 0, 0, 0.6);
+
+  --radius-control: 0px;
+  --radius-card: 0px;
+  --radius-pill: 999px;
+  --shadow-card: none;
+  --focus-color: #FFFFFF;
+
+  --font-display: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --font-label: "Barlow", system-ui, sans-serif;
+  --font-body: "Barlow", system-ui, sans-serif;
+  --font-card: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --case-display: uppercase;
+  --track-display: 0.02em;
+  --case-label: uppercase;
+  --track-label: 0.06em;
+  --case-card: uppercase;
+  --track-card: 0.04em;
+  --logo-icon-color: var(--text);
+}
+
+html[data-look="b"] {
+  --bg: #F6F8F2;
+  --surface: #E6EEDC;
+  --accent: #1F6B35;
+  --accent-hover: #195A2C;
+  --on-accent: #FFFFFF;
+  --text: #1B2A1F;
+  --text-muted: #4A5D4E;
+  --border: #C9D8BD;
+  --error: #B3261E;
+  --toast-bg: #1B2A1F;
+  --toast-text: #F6F8F2;
+  --photo-filter: none;
+  --scrim: rgba(27, 42, 31, 0.55);
+
+  --radius-control: 12px;
+  --radius-card: 16px;
+  --radius-pill: 999px;
+  --shadow-card: 0 2px 8px rgba(27, 42, 31, 0.08);
+  --focus-color: #1F6B35;
+
+  --font-display: "Nunito", system-ui, sans-serif;
+  --font-label: "Nunito", system-ui, sans-serif;
+  --font-body: "Nunito", system-ui, sans-serif;
+  --font-card: "Nunito", system-ui, sans-serif;
+  --case-display: none;
+  --track-display: 0;
+  --case-label: none;
+  --track-label: 0;
+  --case-card: none;
+  --track-card: 0;
+  --logo-icon-color: var(--accent);
+}

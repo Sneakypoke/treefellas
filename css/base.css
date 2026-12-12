@@ -1,0 +1,344 @@
+/* Layout and components. Tokens only: every colour, font and radius comes from looks.css. */
+
+:root {
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 32px;
+  --space-2xl: 48px;
+  --space-3xl: 64px;
+
+  --fs-body: 16px;
+  --fs-label: 14px;
+  --fs-heading: 28px;
+  --fs-display: 40px;
+
+  --header-h: 64px;
+  --pad-x: 16px;
+}
+
+@media (min-width: 600px) {
+  :root { --pad-x: 24px; }
+}
+
+@media (min-width: 900px) {
+  :root {
+    --fs-heading: 32px;
+    --fs-display: 56px;
+  }
+}
+
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+[hidden] { display: none !important; }
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: var(--fs-body);
+  font-weight: 400;
+  line-height: 1.5;
+}
+
+h1,
+h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 700;
+  text-transform: var(--case-display);
+  letter-spacing: var(--track-display);
+  hyphens: none;
+  overflow-wrap: normal;
+  word-break: normal;
+}
+
+h1 {
+  font-size: var(--fs-display);
+  line-height: 1.1;
+}
+
+h2 {
+  font-size: var(--fs-heading);
+  line-height: 1.2;
+}
+
+p {
+  margin: 0;
+  max-width: 60ch;
+}
+
+.container {
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding-inline: var(--pad-x);
+}
+
+/* Focus ring */
+:focus-visible {
+  outline: 3px solid var(--focus-color);
+  outline-offset: 4px;
+}
+
+/* Skip link: first focusable element, visible on focus only */
+.skip-link {
+  position: absolute;
+  left: var(--space-sm);
+  top: -100px;
+  z-index: 100;
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 var(--space-md);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-family: var(--font-label);
+  font-size: var(--fs-label);
+  font-weight: 700;
+  line-height: 1.4;
+  text-transform: var(--case-label);
+  letter-spacing: var(--track-label);
+  text-decoration: none;
+  border-radius: var(--radius-control);
+}
+
+.skip-link:focus {
+  top: var(--space-sm);
+}
+
+/* Header and wordmark */
+.site-header {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+
+.site-header .container {
+  display: flex;
+  align-items: center;
+  min-height: var(--header-h);
+}
+
+.wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+  min-width: 0;
+  min-height: 48px;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.wordmark__icon {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  color: var(--logo-icon-color);
+}
+
+.wordmark__name {
+  min-width: 0;
+  font-family: var(--font-display);
+  font-size: var(--fs-heading);
+  font-weight: 700;
+  line-height: 1.2;
+  text-transform: var(--case-display);
+  letter-spacing: var(--track-display);
+  hyphens: none;
+}
+
+@media (min-width: 900px) {
+  .wordmark__icon {
+    width: 40px;
+    height: 40px;
+  }
+}
+
+/* Sections */
+main > section {
+  scroll-margin-top: 80px;
+}
+
+[data-section="hero"] {
+  padding-block: var(--space-2xl);
+}
+
+[data-section="hero"] .container {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xl);
+}
+
+.hero__actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+@media (min-width: 600px) {
+  .hero__actions {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+}
+
+@media (min-width: 900px) {
+  [data-section="hero"] {
+    padding-block: var(--space-3xl);
+  }
+}
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-sm);
+  min-height: 48px;
+  min-width: 48px;
+  padding: 0 var(--space-md);
+  border: 2px solid transparent;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--text);
+  font-family: var(--font-label);
+  font-size: var(--fs-label);
+  font-weight: 700;
+  line-height: 1.4;
+  text-transform: var(--case-label);
+  letter-spacing: var(--track-label);
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+.btn:active {
+  transform: translateY(1px);
+}
+
+.btn__icon {
+  flex: none;
+  width: 20px;
+  height: 20px;
+}
+
+.btn--primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}
+
+.btn--secondary {
+  border-color: var(--text);
+  color: var(--text);
+}
+
+@media (hover: hover) {
+  .btn--primary:hover {
+    background: var(--accent-hover);
+    border-color: var(--accent-hover);
+  }
+
+  .btn--secondary:hover {
+    background: var(--surface);
+  }
+}
+
+@media (min-width: 600px) {
+  .btn {
+    width: auto;
+  }
+}
+
+/* Demo group: floating, quiet, never in the page flow */
+.demo-group {
+  position: fixed;
+  left: var(--space-sm);
+  bottom: 72px;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  height: 48px;
+  padding-inline: var(--space-xs);
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  font-family: var(--font-label);
+  font-size: var(--fs-label);
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+@media (min-width: 900px) {
+  .demo-group {
+    bottom: var(--space-md);
+  }
+}
+
+.segmented {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.segmented__btn {
+  min-width: 48px;
+  min-height: 48px;
+  height: 48px;
+  padding: 0 var(--space-md);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  text-transform: var(--case-label);
+  letter-spacing: var(--track-label);
+  cursor: pointer;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+.segmented__btn[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+@media (hover: hover) {
+  .segmented__btn[aria-pressed="false"]:hover {
+    background: color-mix(in srgb, var(--text) 12%, transparent);
+  }
+}
+
+/* A look switch is instant: no transitions while it happens */
+html.no-transition *,
+html.no-transition *::before,
+html.no-transition *::after {
+  transition: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+  }
+
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
