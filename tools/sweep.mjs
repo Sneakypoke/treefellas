@@ -24,6 +24,7 @@ const SIZES = [
   [1280, 800],
 ];
 const CONCURRENCY = 4;
+const RETRY_PATTERN = /timed out|ERR_|connection closed|DevTools|images not loaded/;
 
 // Runs inside the page. Returns a list of problems (empty when the cell is clean).
 const CHECK = `(async () => {
@@ -38,8 +39,8 @@ const CHECK = `(async () => {
   await sleep(80);
   window.scrollTo({ top: 0, behavior: 'instant' });
   await sleep(500);
-  // Give lazy images up to 4 seconds to arrive before judging them.
-  for (let i = 0; i < 40; i++) {
+  // Give lazy images up to 10 seconds to arrive before judging them (a hosted link can be slow).
+  for (let i = 0; i < 100; i++) {
     const pending = Array.from(document.querySelectorAll('img')).filter((im) => !im.complete);
     if (!pending.length) break;
     await sleep(100);
@@ -141,7 +142,7 @@ async function runCell(cell) {
   const value = evalValue(res);
   const problems = [];
   if (!res.ok) {
-    const fail = res.lines.filter((l) => /^(FAIL|refused|page error)/.test(l));
+    const fail = res.lines.filter((l) => !/^(ok|eval|note):/.test(l));
     problems.push(...(fail.length ? fail : ['probe exited ' + res.code]));
   }
   if (kind === 'matrix' && Array.isArray(value)) problems.push(...value);
@@ -161,6 +162,10 @@ async function runAll(cells) {
       const i = next++;
       if (i >= cells.length) return;
       results[i] = await runCell(cells[i]);
+      // A slow network is not a site fault: run a cell again once when the only trouble was a timeout.
+      if (results[i].problems.length && results[i].problems.every((p) => RETRY_PATTERN.test(p))) {
+        results[i] = await runCell(cells[i]);
+      }
       const r = results[i];
       const tag = `${r.cell.kind} ${r.cell.page} look=${r.cell.look} ${r.cell.width}x${r.cell.height}`;
       if (r.problems.length) console.log(`FAIL ${tag}: ${r.problems.join(' | ')}`);
