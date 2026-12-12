@@ -1,0 +1,15 @@
+Photo and font credits. Stock photos are placeholders until Albie's own job photos arrive.
+
+hero.jpg | Climber taking a tree down in sections | henry perks (https://unsplash.com/@hjkp) | https://unsplash.com/photos/uaKF5IZVcGc | Unsplash License https://unsplash.com/license | downloaded 2026-12-12
+g1-felling.jpg | Tree felling | MICHAEL WILSON (https://unsplash.com/@mwilson078) | https://unsplash.com/photos/11wj0TzBEi0 | Unsplash License https://unsplash.com/license | downloaded 2026-12-12
+g2-palm.jpg | Palm tree trimming | John Cameron (https://unsplash.com/@john_cameron) | https://unsplash.com/photos/WKZSrdXLYdY | Unsplash License https://unsplash.com/license | downloaded 2026-12-12
+g3-lawn.jpg | Instant lawn being laid | FRAEM GmbH (https://unsplash.com/@fraem) | https://unsplash.com/photos/5xML_2EClnA | Unsplash License https://unsplash.com/license | downloaded 2026-12-12
+g4-refuse.jpg | Branches and chipper | Daniel Miksha (https://unsplash.com/@danielmiksha) | https://unsplash.com/photos/iPKoGMksfAE | Unsplash License https://unsplash.com/license | downloaded 2026-12-12
+g5-stump.jpg | Tree stump | Street Donkey (https://unsplash.com/@streetdonkey) | https://unsplash.com/photos/zb3dGZAcUbU | Unsplash License https://unsplash.com/license | downloaded 2026-12-12
+g6-clearing.jpg | Cleared plot | Alex Tavernier (https://unsplash.com/@astro_lex18) | https://unsplash.com/photos/ZH0aCau0w6Q | Unsplash License https://unsplash.com/license | downloaded 2026-12-12
+about.jpg | Hatchet and work glove | Justin (https://unsplash.com/@justinphoto) | https://unsplash.com/photos/6CbRiJIQDEM | Unsplash License https://unsplash.com/license | downloaded 2026-12-12
+
+Fonts (self-hosted, latin subset, SIL Open Font License 1.1 https://openfontlicense.org/):
+Barlow Condensed | https://fonts.google.com/specimen/Barlow+Condensed | SIL Open Font License 1.1
+Barlow | https://fonts.google.com/specimen/Barlow | SIL Open Font License 1.1
+Nunito | https://fonts.google.com/specimen/Nunito | SIL Open Font License 1.1
