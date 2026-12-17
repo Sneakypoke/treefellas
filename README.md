@@ -60,6 +60,46 @@ node --test tests/*.test.mjs
 
 After publishing, run the sweep against the live link too: `node tools/sweep.mjs https://sneakypoke.github.io/treefellas/`.
 
+## Offline copy for WhatsApp
+
+What it is:
+
+- One HTML file with every page, photo and font inside it.
+- It opens with no internet and nothing to install.
+- It is a snapshot of the committed site, so rebuild it after every change.
+
+Build:
+
+```
+node tools/build-offline.mjs
+```
+
+- Writes `.dumps/offline/TreeFellas-preview.html` and prints its size. The size must stay under 3 MB.
+- The `.dumps` folder is ignored by git, so the file is never committed or published.
+- `--out PATH` writes it somewhere outside the repo instead (a path inside the repo must sit under `.dumps/`).
+
+Check:
+
+```
+node tools/check-offline.mjs
+```
+
+- Needs Google Chrome and Node 22 or newer.
+- Opens the file at phone and laptop widths and runs the quote form through to the WhatsApp preview.
+- Also checks the file with browser storage blocked and with JavaScript switched off.
+- It is only for the offline file. `check-site` stays the publishing gate.
+
+Send:
+
+- `open .dumps/offline` shows the file in Finder.
+- Drag it into a WhatsApp Desktop chat, or AirDrop it to the phone and share it from Files as a document.
+
+What the receiver sees:
+
+- Android: open the document with Chrome and everything works. Pages switch inside the one file, and the address ends in `#!quote` and so on.
+- iPhone: WhatsApp shows a preview of the home page with its photos, but the buttons do nothing. The note at the top says to open the file in Chrome or Safari, or to use the live link, which stays the full experience.
+- The wording of that note lives in `NO_JS_NOTE` in `tools/build-offline.mjs`.
+
 ## Publishing a change
 
 The site is published by GitHub Pages from the phase branch `gsd/phase-01-clickable-mockup-and-albie-review`.
