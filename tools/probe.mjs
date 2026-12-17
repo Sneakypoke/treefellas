@@ -10,6 +10,7 @@
 //   --block-storage       localStorage and sessionStorage throw SecurityError
 //   --block-url <text>    block requests whose URL contains text (repeatable)
 //   --reduced-motion      emulate prefers-reduced-motion: reduce
+//   --no-js               switch page script execution off (CDP Emulation.setScriptExecutionDisabled)
 //
 // Steps (run in command-line order after the first load):
 //   --expect "<js>"             truthy passes, otherwise exit 1
@@ -177,6 +178,7 @@ export async function probe(url, options = {}, steps = []) {
     blockStorage: false,
     blockUrls: [],
     reducedMotion: false,
+    noJs: false,
     chromePath: process.env.CHROME_PATH || DEFAULT_CHROME,
     log: null,
     ...options,
@@ -278,6 +280,9 @@ export async function probe(url, options = {}, steps = []) {
           try { Object.defineProperty(window, 'sessionStorage', { get: blocked, configurable: true }); } catch (e) {}
         })();`,
       });
+    }
+    if (opts.noJs) {
+      await send('Emulation.setScriptExecutionDisabled', { value: true });
     }
     if (opts.blockUrls.length) {
       await send('Network.setBlockedURLs', { urls: opts.blockUrls.map((u) => `*${u}*`) });
@@ -461,7 +466,7 @@ export async function probe(url, options = {}, steps = []) {
 }
 
 const USAGE =
-  'usage: node tools/probe.mjs <url> [--width px] [--height px] [--block-storage] [--block-url text] [--reduced-motion]\n' +
+  'usage: node tools/probe.mjs <url> [--width px] [--height px] [--block-storage] [--block-url text] [--reduced-motion] [--no-js]\n' +
   '       [--expect js] [--eval js] [--click sel] [--type sel text] [--key name] [--files sel paths]\n' +
   '       [--goto url] [--wait ms] [--wait-for js] [--screenshot path]';
 
@@ -480,6 +485,7 @@ function parseArgs(argv) {
       case '--block-storage': options.blockStorage = true; break;
       case '--block-url': need(i, 1, a); options.blockUrls.push(argv[++i]); break;
       case '--reduced-motion': options.reducedMotion = true; break;
+      case '--no-js': options.noJs = true; break;
       case '--expect': need(i, 1, a); steps.push({ type: 'expect', arg: argv[++i] }); break;
       case '--eval': need(i, 1, a); steps.push({ type: 'eval', arg: argv[++i] }); break;
       case '--click': need(i, 1, a); steps.push({ type: 'click', arg: argv[++i] }); break;

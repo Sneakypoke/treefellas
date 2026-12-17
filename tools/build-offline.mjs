@@ -26,6 +26,10 @@ const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..
 const DEFAULT_OUT = path.join(REPO_ROOT, '.dumps', 'offline', 'TreeFellas-preview.html');
 const MAX_BYTES = 3000000;
 
+// Shown only when scripts are off (an iPhone preview, for example). The words live here.
+export const NO_JS_NOTE =
+  'Offline copy of the website preview. If the buttons do nothing, open this file in Chrome or Safari (or use the link in the WhatsApp message) to try the look switch and the quote form.';
+
 class BuildError extends Error {}
 
 // ---------------------------------------------------------------- inputs (allowlist only)
@@ -177,8 +181,97 @@ const BOOTSTRAP = `(function () {
   var TITLES = __TITLES__;
   var has = Object.prototype.hasOwnProperty;
   try {
+    document.documentElement.classList.add('tf-js');
+  } catch (e) {}
+  try {
     if ('scrollRestoration' in window.history) window.history.scrollRestoration = 'manual';
   } catch (e) {}
+
+  // Storage fallback: some phones refuse localStorage and sessionStorage for a file opened from
+  // another app. Only then, keep the demo state in window.name, which survives page reloads in
+  // the same tab. Real storage is never replaced.
+  (function () {
+    var PREFIX = 'tf-offline:';
+    var data = null;
+    function works(name) {
+      try {
+        var s = window[name];
+        s.setItem('tf-offline-test', '1');
+        s.removeItem('tf-offline-test');
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+    function load() {
+      var out = {};
+      try {
+        var n = String(window.name || '');
+        if (n.indexOf(PREFIX) === 0) {
+          var parsed = JSON.parse(n.slice(PREFIX.length));
+          if (parsed && typeof parsed === 'object') {
+            for (var k in parsed) {
+              if (has.call(parsed, k) && typeof parsed[k] === 'string') out[k] = parsed[k];
+            }
+          }
+        }
+      } catch (e) {}
+      return out;
+    }
+    function save() {
+      try {
+        window.name = PREFIX + JSON.stringify(data);
+      } catch (e) {}
+    }
+    function makeStore() {
+      var store = {
+        getItem: function (key) {
+          key = String(key);
+          return has.call(data, key) ? data[key] : null;
+        },
+        setItem: function (key, value) {
+          data[String(key)] = String(value);
+          save();
+        },
+        removeItem: function (key) {
+          delete data[String(key)];
+          save();
+        },
+        clear: function () {
+          data = {};
+          save();
+        },
+        key: function (i) {
+          var keys = Object.keys(data);
+          return i >= 0 && i < keys.length ? keys[i] : null;
+        }
+      };
+      Object.defineProperty(store, 'length', {
+        get: function () {
+          return Object.keys(data).length;
+        }
+      });
+      return store;
+    }
+    var names = ['localStorage', 'sessionStorage'];
+    var broken = [];
+    for (var i = 0; i < names.length; i++) {
+      if (!works(names[i])) broken.push(names[i]);
+    }
+    if (!broken.length) return;
+    data = load();
+    var shim = makeStore();
+    for (var j = 0; j < broken.length; j++) {
+      try {
+        Object.defineProperty(window, broken[j], {
+          configurable: true,
+          get: function () {
+            return shim;
+          }
+        });
+      } catch (e) {}
+    }
+  })();
 
   // Page addresses live in the fragment: #!home, #!quote, #!sent?step=done. A plain fragment
   // such as #services is an ordinary in-page anchor on the home page.
@@ -280,6 +373,8 @@ const PAGE_RUNTIME = `(function () {
   var page = window.TFOffline.page;
   var tpls = document.querySelectorAll('template[data-offline-page]');
   var sprite = document.querySelector('[data-offline-sprite]');
+  var note = document.querySelector('.tf-offline-note');
+  if (note && note.parentNode) note.parentNode.removeChild(note);
   if (page !== 'home') {
     var tpl = null;
     for (var j = 0; j < tpls.length; j++) {
@@ -300,7 +395,20 @@ const PAGE_RUNTIME = `(function () {
   }
 })();`;
 
-const OFFLINE_CSS = ``;
+const OFFLINE_CSS = `
+.tf-offline-note {
+  margin: 0;
+  padding: 12px 16px;
+  background: var(--surface);
+  color: var(--text);
+  border-bottom: 1px solid var(--border);
+  font-family: var(--font-body);
+  font-size: 14px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+html.tf-js .tf-offline-note { display: none; }
+`;
 
 // ---------------------------------------------------------------- the checks (also used by check-offline)
 export function checkOutput(html) {
@@ -424,6 +532,7 @@ async function build() {
     `<style>${css}</style>`,
     '</head>',
     '<body>',
+    `<p class="tf-offline-note">${escapeHtml(NO_JS_NOTE)}</p>`,
     homeBody,
     `<template data-offline-page="quote">${quote.body}</template>`,
     `<template data-offline-page="sent">${sent.body}</template>`,
